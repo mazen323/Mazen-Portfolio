@@ -220,7 +220,7 @@ function NavBar() {
         <nav aria-label="Mobile">
           <ol className="mobile-links">
             {NAV_LINKS.map(({ id, label }, i) => (
-              <li key={id} style={{ transitionDelay: menuOpen ? `${80 + i * 45}ms` : "0ms" }}>
+              <li key={id} style={{ transitionDelay: menuOpen ? `${80 + i * 60}ms` : "0ms" }}>
                 <a
                   href={`#${id}`}
                   className={active === id ? "is-active" : ""}

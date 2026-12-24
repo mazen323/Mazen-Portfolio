@@ -3,9 +3,10 @@ import { Container } from "react-bootstrap";
 import { AiFillGithub } from "react-icons/ai";
 import { FaLinkedinIn } from "react-icons/fa";
 import { FiArrowDown, FiArrowDownRight, FiArrowUpRight } from "react-icons/fi";
-import AuditCard from "./AuditCard";
+import VoltCard from "./VoltCard";
 import Ticker from "./Ticker";
 import useCairoTime from "../../hooks/useCairoTime";
+import CountUp from "../ui/CountUp";
 import { PROFILE } from "../../data/profile";
 import cvThumb from "../../Assets/cv-preview.webp";
 
@@ -38,6 +39,11 @@ function Home() {
         </span>
       </h1>
 
+      {/* phones: the role as a full-width tape under the name (the h1 already says it for screen readers) */}
+      <p className="hero-role" aria-hidden="true">
+        <span>Front-End Developer</span>
+      </p>
+
       <Container className="hero-inner">
         {/* status bar */}
         <div className="hero-meta hero-anim">
@@ -68,21 +74,27 @@ function Home() {
             </p>
             <ul className="hero-proof hero-anim" aria-label="Highlights">
               <li>
-                <strong>2+</strong>
+                <strong>
+                  <CountUp value={2} suffix="+" />
+                </strong>
                 <span>years at {PROFILE.company}</span>
               </li>
               <li>
-                <strong>6</strong>
+                <strong>
+                  <CountUp value={6} />
+                </strong>
                 <span>apps in production</span>
               </li>
               <li>
-                <strong className="is-accent">98</strong>
+                <strong className="is-accent">
+                  <CountUp value={98} />
+                </strong>
                 <span>top Lighthouse score</span>
               </li>
             </ul>
 
             <div className="hero-cta-row hero-anim">
-              <button type="button" className="btn-gradient btn-lg" onClick={() => scrollTo("projects")}>
+              <button type="button" className="btn-gradient btn-lg" data-magnetic onClick={() => scrollTo("projects")}>
                 See the work <FiArrowDownRight />
               </button>
               <button
@@ -114,7 +126,7 @@ function Home() {
           </div>
 
           <div className="hero-audit hero-anim">
-            <AuditCard />
+            <VoltCard />
           </div>
         </div>
       </Container>

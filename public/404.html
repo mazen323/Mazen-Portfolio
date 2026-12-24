@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Page not found — Mazen Ahmed</title>
+  <link rel="icon" href="/Mazen-Portfolio/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root { --bg: #f1eee6; --ink: #161613; --muted: #5c5a52; --volt: #c8f520; --line: rgba(22, 22, 19, 0.12); }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #131209; --ink: #f1eee6; --muted: #a8a59a; --line: rgba(241, 238, 230, 0.14); }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      background: var(--bg); color: var(--ink);
+      font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { width: 100%; max-width: 560px; }
+    .term {
+      font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace; font-size: 14px; line-height: 20px;
+      border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 32px;
+    }
+    .term span { color: var(--muted); }
+    h1 { font-size: 48px; line-height: 1; letter-spacing: -0.035em; margin: 0 0 16px; text-wrap: balance; }
+    p { font-size: 16px; line-height: 24px; color: var(--muted); margin: 0 0 32px; text-wrap: pretty; }
+    a.btn {
+      display: inline-block; padding: 12px 24px; border-radius: 12px; background: var(--volt); color: #161613;
+      font-weight: 600; text-decoration: none; box-shadow: 4px 4px 0 #161613;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    a.btn:hover { transform: translate(-2px, -2px); }
+    a.btn:active { transform: scale(0.98); }
+    a.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="term" aria-hidden="true"><span>$</span> cd <span id="path">this-page</span><br />cd: no such file or directory</div>
+    <h1>This page is not here</h1>
+    <p>The link may be old or mistyped. Everything I have shipped lives on the main page.</p>
+    <a class="btn" href="/Mazen-Portfolio/">Back to the portfolio</a>
+  </main>
+  <script>
+    document.getElementById("path").textContent = location.pathname.replace("/Mazen-Portfolio", "") || "/";
+  </script>
+</body>
+</html>

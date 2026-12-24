@@ -63,7 +63,10 @@ function CaseStudy({ project, index }) {
       <BrowserShot project={project} />
 
       <div className="case-body">
-        <span className="case-cat">{project.category}</span>
+        <span className="case-cat">
+          <span className="case-call">MZ · {String(index + 1).padStart(2, "0")}</span>
+          {project.category}
+        </span>
         <h3 className="case-title">{project.name}</h3>
         <p className="case-summary">{project.summary}</p>
 
