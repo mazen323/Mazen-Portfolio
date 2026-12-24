@@ -63,7 +63,10 @@ function CaseStudy({ project, index }) {
       <BrowserShot project={project} />
 
       <div className="case-body">
-        <span className="case-cat">{project.category}</span>
+        <span className="case-cat">
+          <span className="case-call">MZ · {String(index + 1).padStart(2, "0")}</span>
+          {project.category}
+        </span>
         <h3 className="case-title">{project.name}</h3>
         <p className="case-summary">{project.summary}</p>
 
@@ -174,7 +177,7 @@ function Projects() {
         eyebrow="selected work"
         title="Products I built,"
         accent="and how they perform."
-        lead="Five client products I built and shipped at CrocoIT — from the first component to production. I measure every launch, so each one comes with its Lighthouse scores."
+        lead="Six client products I built and shipped at CrocoIT — from the first component to production. I measure every launch, so each one comes with its Lighthouse scores."
       />
 
       <div className="case-list">
@@ -185,7 +188,7 @@ function Projects() {
 
       <p className="case-footnote reveal">
         * Performance scores are from my launch audits. Accessibility, SEO and best-practice scores
-        were re-checked on the live sites in Nov 2026.
+        were re-checked on the live sites in Nov–Dec 2026.
       </p>
 
       <div className="playground">

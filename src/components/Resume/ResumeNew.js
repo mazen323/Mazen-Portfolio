@@ -19,7 +19,7 @@ import cvFull from "../../Assets/cv-full.webp";
 const CONTENTS = [
   ["Professional summary", "2+ yrs · React.js / Next.js / Magento 2"],
   ["Technical skills", "6 groups · 30+ skills"],
-  ["Experience", "CrocoIT · 5 production apps"],
+  ["Experience", "CrocoIT · 6 production apps"],
   ["Education", "B.Sc. Computer Science · GPA 3.22"],
   ["Certifications", "Route · Eraasoft · Microsoft"],
 ];

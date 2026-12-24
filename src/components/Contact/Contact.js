@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Container } from "react-bootstrap";
 import { FiMail, FiCopy, FiCheck, FiPhone, FiGithub, FiLinkedin, FiDownload } from "react-icons/fi";
 import SectionHeader from "../ui/SectionHeader";
+import useCairoTime from "../../hooks/useCairoTime";
 import { PROFILE, CV_FILE } from "../../data/profile";
 
 export async function copyText(text) {
@@ -15,6 +16,7 @@ export async function copyText(text) {
 
 function Contact() {
   const [copied, setCopied] = useState(false);
+  const time = useCairoTime();
 
   const onCopy = async () => {
     if (await copyText(PROFILE.email)) {
@@ -35,8 +37,13 @@ function Contact() {
           align="center"
         />
 
+        <p className="contact-clock">
+          <span className="contact-clock-dot" aria-hidden="true" />
+          It is <time>{time}</time> in Cairo right now
+        </p>
+
         <div className="contact-actions">
-          <a className="btn-gradient btn-lg" href={`mailto:${PROFILE.email}`}>
+          <a className="btn-gradient btn-lg" data-magnetic href={`mailto:${PROFILE.email}`}>
             <FiMail /> {PROFILE.email}
           </a>
           <button

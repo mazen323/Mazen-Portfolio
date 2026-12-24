@@ -1,8 +1,42 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Container } from "react-bootstrap";
 import { FiArrowUpRight, FiCalendar, FiMapPin } from "react-icons/fi";
 import SectionHeader from "../ui/SectionHeader";
+import { tenureSince } from "../../hooks/useCairoTime";
 import { JOB, CASE_STUDIES } from "../../data/profile";
+
+const START = "2024-05"; // first month at CrocoIT (JOB.period)
+
+/** One tick per month since the job started; January ticks are taller. */
+function TenureRuler() {
+  const [y, m] = START.split("-").map(Number);
+  const now = new Date();
+  const count = Math.max(1, (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m) + 1);
+  const ticks = [];
+  for (let i = 0; i < count; i += 1) {
+    const month = (m - 1 + i) % 12;
+    ticks.push({ i, year: month === 0 ? y + Math.floor((m - 1 + i) / 12) : null });
+  }
+  return (
+    <div className="tenure" role="img" aria-label={`At ${JOB.company} for ${tenureSince(START)}`}>
+      <div className="tenure-ticks" aria-hidden="true">
+        {ticks.map((t) => (
+          <span
+            key={t.i}
+            className={`tenure-tick ${t.year ? "is-year" : ""} ${t.i === count - 1 ? "is-now" : ""}`}
+            style={{ "--i": t.i }}
+          >
+            {t.year && <em>{t.year}</em>}
+          </span>
+        ))}
+      </div>
+      <div className="tenure-ends" aria-hidden="true">
+        <span>May 2024</span>
+        <span>now · {tenureSince(START)}</span>
+      </div>
+    </div>
+  );
+}
 
 const SHORT = {
   Performance: "perf",
@@ -25,14 +59,43 @@ function Experience() {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
+  // preview that trails the pointer over the list (mouse only)
+  const [peek, setPeek] = useState(null);
+  const peekRef = useRef(null);
+  const target = useRef({ x: 0, y: 0 });
+  const pos = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (peek === null) return undefined;
+    let raf = 0;
+    const tick = () => {
+      pos.current.x += (target.current.x - pos.current.x) * 0.18;
+      pos.current.y += (target.current.y - pos.current.y) * 0.18;
+      if (peekRef.current) {
+        peekRef.current.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [peek]);
+
+  const onMove = (e) => {
+    if (e.pointerType !== "mouse") return;
+    const x = Math.min(e.clientX + 28, window.innerWidth - 360);
+    const y = Math.min(e.clientY + 28, window.innerHeight - 190);
+    target.current = { x, y };
+    if (peek === null) pos.current = { x, y };
+  };
+
   return (
     <Container className="section-wrap">
       <SectionHeader
         index="02"
         eyebrow="experience"
         title="Two years in,"
-        accent="five products live."
-        lead="At CrocoIT I own the front end end-to-end — from mapping user flows to deploying to production. Five products so far, all live."
+        accent="six products live."
+        lead="At CrocoIT I own the front end end-to-end — from mapping user flows to deploying to production. Six products so far, all live."
       />
 
       <div className="job-card reveal">
@@ -51,6 +114,8 @@ function Experience() {
           </div>
         </div>
 
+        <TenureRuler />
+
         <ul className="job-points">
           {JOB.points.map((pt) => (
             <li key={pt}>{pt}</li>
@@ -58,12 +123,17 @@ function Experience() {
         </ul>
 
         <div className="ship-label">Products I shipped</div>
-        <ol className="ship-list">
+        <ol className="ship-list" onPointerMove={onMove} onPointerLeave={() => setPeek(null)}>
           {CASE_STUDIES.map((p, i) => {
             const metric = headlineMetric(p);
             return (
               <li key={p.id} className="ship-item">
-                <button type="button" className="ship-row" onClick={() => jump(p.id)}>
+                <button
+                  type="button"
+                  className="ship-row"
+                  onClick={() => jump(p.id)}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(i)}
+                >
                   <span className="ship-num">{String(i + 1).padStart(2, "0")}</span>
                   <span className="ship-main">
                     <span className="ship-name">{p.name}</span>
@@ -87,6 +157,12 @@ function Experience() {
             );
           })}
         </ol>
+      </div>
+
+      <div className={`peek ${peek !== null ? "is-on" : ""}`} ref={peekRef} aria-hidden="true">
+        {CASE_STUDIES.map((p, i) => (
+          <img key={p.id} src={p.image} alt="" className={i === peek ? "is-active" : ""} loading="lazy" />
+        ))}
       </div>
     </Container>
   );
