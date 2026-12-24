@@ -7,7 +7,7 @@ const ITEMS = [
   ["alsannat.com", "96 perf · GraphQL"],
   ["etlala.sa", "100 seo · Magento 2"],
   ["stack", "React.js · Next.js · TypeScript"],
-  ["shipped", "5 apps in production"],
+  ["shipped", "6 apps in production"],
 ];
 
 /** Infinite marquee of real production metrics. */

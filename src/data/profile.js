@@ -10,6 +10,7 @@ import crocoitImg from "../Assets/Projects/crocoit.webp";
 import almasryImg from "../Assets/Projects/almasry.webp";
 import alsannatImg from "../Assets/Projects/alsannat.webp";
 import etlalaImg from "../Assets/Projects/etlala.webp";
+import fozdocImg from "../Assets/Projects/fozdoc.webp";
 
 import yummyImg from "../Assets/Projects/yummy.webp";
 import bookStoreImg from "../Assets/Projects/bookStoreImg.webp";
@@ -41,7 +42,7 @@ export const PROFILE = {
 
 export const STATS = [
   { value: 2, suffix: "+", label: "Years experience" },
-  { value: 5, suffix: "", label: "Apps live in production" },
+  { value: 6, suffix: "", label: "Apps live in production" },
   { value: 98, suffix: "", label: "Top Lighthouse score" },
 ];
 
@@ -69,7 +70,7 @@ export const JOB = {
   location: "Cairo, Egypt",
   period: "May 2024 — Present",
   points: [
-    "Built 5 front-end applications across e-commerce, education and corporate websites — all live in production — using React.js, Next.js and Magento 2.",
+    "Built 6 front-end applications across e-commerce, education and corporate websites — all live in production — using React.js, Next.js and Magento 2.",
     "Own production deployment and front-end server management for all of them.",
     "Own UX across projects in the absence of a dedicated UI/UX designer, mapping user flows and turning them into responsive, production-ready interfaces.",
   ],
@@ -77,9 +78,10 @@ export const JOB = {
 
 /**
  * Client work — mobile Lighthouse scores.
- * Performance: launch audits as stated in the CV (Etlala has none: theme work only).
+ * Performance: launch audits as stated in the CV (Etlala has none: theme work only;
+ * FozDoc has none yet: no launch audit figure).
  * Accessibility / SEO / Best Practices: measured on the live sites with
- * Lighthouse 12 (mobile, 2 runs each, identical results), Nov 2026.
+ * Lighthouse 12 (mobile, 2 runs each, identical results), Nov 2026 (FozDoc: Dec 2026).
  * CrocoIT's four scores are all from the CV.
  */
 export const CASE_STUDIES = [
@@ -173,6 +175,26 @@ export const CASE_STUDIES = [
       { label: "Accessibility", score: 93 },
       { label: "SEO", score: 100 },
       { label: "Best Practices", score: 57 },
+    ],
+  },
+  {
+    id: "fozdoc",
+    name: "FozDoc",
+    category: "E-commerce · AI skin analysis",
+    url: "https://fozdoc.com/en",
+    domain: "fozdoc.com",
+    image: fozdocImg,
+    stack: ["Next.js", "React.js", "Magento 2"],
+    summary:
+      "Bilingual (English/Arabic) skincare storefront with an in-browser AI skin scan that turns a selfie into a personalized routine.",
+    points: [
+      "Built the bilingual English/Arabic storefront in Next.js on top of a Magento 2 product catalog.",
+      "Delivered the skin-scan flow in the browser — selfie, skin report, then a routine with products to order — alongside the shop, cart and blog.",
+    ],
+    lighthouse: [
+      { label: "Accessibility", score: 97 },
+      { label: "SEO", score: 92 },
+      { label: "Best Practices", score: 96 },
     ],
   },
   {

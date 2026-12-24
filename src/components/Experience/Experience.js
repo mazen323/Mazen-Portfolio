@@ -31,8 +31,8 @@ function Experience() {
         index="02"
         eyebrow="experience"
         title="Two years in,"
-        accent="five products live."
-        lead="At CrocoIT I own the front end end-to-end — from mapping user flows to deploying to production. Five products so far, all live."
+        accent="six products live."
+        lead="At CrocoIT I own the front end end-to-end — from mapping user flows to deploying to production. Six products so far, all live."
       />
 
       <div className="job-card reveal">

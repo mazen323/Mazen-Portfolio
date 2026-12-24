@@ -72,7 +72,7 @@ function Home() {
                 <span>years at {PROFILE.company}</span>
               </li>
               <li>
-                <strong>5</strong>
+                <strong>6</strong>
                 <span>apps in production</span>
               </li>
               <li>
