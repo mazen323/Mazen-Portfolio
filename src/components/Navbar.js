@@ -137,7 +137,7 @@ function NavBar() {
               e.preventDefault();
               go("home");
             }}
-            aria-label="Mazen Ahmed — back to top"
+            aria-label="Mazen Ahmed, back to top"
           >
             <Logo size={36} />
             <span className="brand-cap" aria-hidden="true">

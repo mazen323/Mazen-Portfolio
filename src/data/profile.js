@@ -50,7 +50,7 @@ export const PILLARS = [
   {
     key: "perf",
     title: "Performance-first",
-    text: "Server-side rendering, static generation and lean bundles — production apps score 95–98 on mobile Lighthouse performance.",
+    text: "Server-side rendering, static generation and lean bundles. Production apps score 95 to 98 on mobile Lighthouse performance.",
   },
   {
     key: "commerce",
@@ -60,7 +60,7 @@ export const PILLARS = [
   {
     key: "ux",
     title: "UX ownership",
-    text: "I map user flows and turn them into responsive, accessible, production-ready interfaces — no designer required.",
+    text: "I map user flows and turn them into responsive, accessible, production-ready interfaces, no designer required.",
   },
 ];
 
@@ -68,9 +68,9 @@ export const JOB = {
   title: "Front-End Developer",
   company: "CrocoIT",
   location: "Cairo, Egypt",
-  period: "May 2024 — Present",
+  period: "May 2024 to Present",
   points: [
-    "Built 6 front-end applications across e-commerce, education and corporate websites — all live in production — using React.js, Next.js and Magento 2.",
+    "Built 6 front-end applications across e-commerce, education and corporate websites with React.js, Next.js and Magento 2, all live in production.",
     "Own production deployment and front-end server management for all of them.",
     "Own UX across projects in the absence of a dedicated UI/UX designer, mapping user flows and turning them into responsive, production-ready interfaces.",
   ],
@@ -94,7 +94,7 @@ export const CASE_STUDIES = [
     image: spcImg,
     stack: ["Next.js", "React.js", "REST APIs", "SSR"],
     summary:
-      "A scalable medical-course platform — component library and page architecture built from scratch.",
+      "A scalable medical-course platform, with its component library and page architecture built from scratch.",
     points: [
       "Launched the platform by building its Next.js component library and page architecture from scratch.",
       "Hit 95/100 mobile Lighthouse performance (1.1s LCP, 0 CLS) with server-side rendering, strengthening SEO.",
@@ -124,7 +124,7 @@ export const CASE_STUDIES = [
       "Bilingual (English/Arabic) skincare storefront with an in-browser AI skin scan that turns a selfie into a personalized routine.",
     points: [
       "Built the bilingual English/Arabic storefront in Next.js on top of a Magento 2 product catalog.",
-      "Delivered the skin-scan flow in the browser — selfie, skin report, then a routine with products to order — alongside the shop, cart and blog.",
+      "Delivered the skin-scan flow in the browser (selfie, skin report, then a routine with products to order) alongside the shop, cart and blog.",
     ],
     lighthouse: [
       { label: "Accessibility", score: 97 },
@@ -315,8 +315,8 @@ export const SKILL_GROUPS = [
 
 export const EDUCATION = {
   degree: "B.Sc. in Computer Science",
-  school: "Future Academy — Higher Future Institute for Specialized Technological Studies",
-  period: "2018 — 2022",
+  school: "Future Academy, Higher Future Institute for Specialized Technological Studies",
+  period: "2018 to 2022",
   details: ["GPA 3.22", "Graduation Project: A"],
 };
 

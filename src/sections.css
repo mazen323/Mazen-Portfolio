@@ -7168,3 +7168,206 @@ body::after {
 .foot-brand .brand-logo {
   margin-top: 4px;
 }
+
+/* =====================================================================
+   CASE STUDIES — every product is a framed sheet: the screenshot as a
+   crisp browser print with a hard shadow and a figure caption, then the
+   detail column ending in a real button
+   ===================================================================== */
+.case-list {
+  gap: 32px;
+}
+.case,
+.case--flip {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 48px;
+  padding: 32px;
+  border-radius: 28px;
+  border: 1px solid var(--card-border);
+  background: var(--bg-elevated);
+}
+.case--flip {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+.case--flip .case-shot {
+  order: 2;
+}
+.case-shot {
+  position: sticky;
+  top: 112px;
+  margin: 0;
+  padding: 0 8px 8px 0;
+}
+.case .browser,
+.case--flip .browser {
+  order: 0;
+  border-radius: 16px;
+  border-color: var(--text-primary);
+  box-shadow: 8px 8px 0 var(--text-primary);
+  transition:
+    translate 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.case .browser:hover {
+  border-color: var(--text-primary);
+  translate: -2px -2px;
+  transform: none;
+  box-shadow: 10px 10px 0 var(--accent-fill);
+}
+.browser-view {
+  aspect-ratio: auto;
+}
+.browser-view img {
+  height: auto;
+}
+.browser-live {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(241, 238, 230, 0.72);
+}
+.browser-live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #37d67a;
+}
+.case-shot figcaption {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.case-shot figcaption span {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.case-title {
+  margin: 12px 0;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 40px;
+  letter-spacing: -0.03em;
+}
+.case-summary {
+  margin-bottom: 24px;
+  font-size: 1rem;
+  line-height: 24px;
+}
+.case-points {
+  gap: 12px;
+  margin-bottom: 24px;
+}
+/* scores sit on an even grid instead of bunching to the left */
+.case-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  justify-items: center;
+  gap: 16px 8px;
+  padding: 24px 16px 16px;
+  margin-bottom: 24px;
+  border-radius: 16px;
+  background: var(--bg-primary);
+}
+.case-metrics .vital {
+  align-self: center;
+  width: 100%;
+}
+.case-metrics-note {
+  background: var(--bg-elevated);
+}
+.case-foot {
+  gap: 16px;
+}
+.case-foot .text-link {
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--text-primary);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-weight: 600;
+  transition:
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+.case-foot .text-link:hover {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+.case-foot .text-link:active {
+  scale: 0.98;
+}
+@media (max-width: 991px) {
+  .case,
+  .case--flip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px;
+  }
+  .case--flip .case-shot {
+    order: 0;
+  }
+  .case-shot {
+    position: static;
+  }
+}
+@media (max-width: 767px) {
+  .case,
+  .case--flip {
+    gap: 0;
+    padding: 12px;
+    border-radius: 24px;
+  }
+  .case-shot {
+    padding: 0 4px 4px 0;
+  }
+  .case .browser,
+  .case--flip .browser {
+    border-radius: 14px;
+    box-shadow: 4px 4px 0 var(--text-primary);
+  }
+  .case-shot figcaption {
+    margin-top: 12px;
+    padding: 0 4px;
+    font-size: 0.6875rem;
+  }
+  .case .case-body {
+    padding: 16px 4px 4px;
+  }
+  .case-title {
+    font-size: 1.5rem;
+    line-height: 32px;
+  }
+  .case-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+    gap: 12px 4px;
+    padding: 20px 8px 12px;
+  }
+  .case-foot .text-link {
+    min-height: 48px;
+  }
+}
+/* four scores on one row, the two vitals share the row below */
+.case-metrics,
+.case .case-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.case-metrics .vital {
+  grid-column: span 2;
+}

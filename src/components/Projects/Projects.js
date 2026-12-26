@@ -12,34 +12,39 @@ import SectionHeader from "../ui/SectionHeader";
 import LighthouseRing from "../ui/LighthouseRing";
 import { CASE_STUDIES, SIDE_PROJECTS } from "../../data/profile";
 
-function BrowserShot({ project }) {
+function BrowserShot({ project, index }) {
   return (
-    <a
-      className="browser"
-      href={project.url}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={`Visit ${project.name} (opens in a new tab)`}
-    >
-      <div className="browser-bar">
-        <span className="terminal-dot red" />
-        <span className="terminal-dot yellow" />
-        <span className="terminal-dot green" />
-        <span className="browser-url">
-          <FiLock /> {project.domain}
-        </span>
-      </div>
-      <div className="browser-view">
-        <img
-          src={project.image}
-          alt={`${project.name} homepage`}
-          loading="lazy"
-        />
-        <span className="browser-cta">
-          Visit live site <FiArrowUpRight />
-        </span>
-      </div>
-    </a>
+    <figure className="case-shot">
+      <a
+        className="browser"
+        href={project.url}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Visit ${project.name} (opens in a new tab)`}
+      >
+        <div className="browser-bar">
+          <span className="terminal-dot red" />
+          <span className="terminal-dot yellow" />
+          <span className="terminal-dot green" />
+          <span className="browser-url">
+            <FiLock /> {project.domain}
+          </span>
+          <span className="browser-live">
+            <i aria-hidden="true" /> Live
+          </span>
+        </div>
+        <div className="browser-view">
+          <img src={project.image} alt={`${project.name} homepage`} width="1200" height="558" loading="lazy" decoding="async" />
+          <span className="browser-cta">
+            Visit live site <FiArrowUpRight />
+          </span>
+        </div>
+      </a>
+      <figcaption>
+        <span>Fig. {String(index + 1).padStart(2, "0")}</span>
+        {project.domain} home, in production
+      </figcaption>
+    </figure>
   );
 }
 
@@ -60,7 +65,7 @@ function CaseStudy({ project, index }) {
       id={`case-${project.id}`}
       className={`case ${index % 2 ? "case--flip" : ""} reveal`}
     >
-      <BrowserShot project={project} />
+      <BrowserShot project={project} index={index} />
 
       <div className="case-body">
         <span className="case-cat">
@@ -122,7 +127,7 @@ function CaseStudy({ project, index }) {
             target="_blank"
             rel="noreferrer"
           >
-            {project.domain} <FiArrowUpRight />
+            Visit {project.domain} <FiArrowUpRight />
           </a>
         </div>
       </div>
@@ -177,7 +182,7 @@ function Projects() {
         eyebrow="selected work"
         title="Products I built,"
         accent="and how they perform."
-        lead="Six client products I built and shipped at CrocoIT — from the first component to production. I measure every launch, so each one comes with its Lighthouse scores."
+        lead="Six client products I built and shipped at CrocoIT, from the first component to production. I measure every launch, so each one comes with its Lighthouse scores."
       />
 
       <div className="case-list">
@@ -188,7 +193,7 @@ function Projects() {
 
       <p className="case-footnote reveal">
         * Performance scores are from my launch audits. Accessibility, SEO and best-practice scores
-        were re-checked on the live sites in Nov–Dec 2026.
+        were re-checked on the live sites in November and December 2026.
       </p>
 
       <div className="playground">

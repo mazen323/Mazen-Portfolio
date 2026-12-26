@@ -60,7 +60,7 @@ function ResumeNew() {
         eyebrow="resume"
         title="My experience,"
         accent="on one page."
-        lead="Prefer the short version? Here is my CV — my experience, skills and education on a single page."
+        lead="Prefer the short version? Here is my CV: my experience, skills and education on a single page."
         align="center"
       />
 

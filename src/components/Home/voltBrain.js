@@ -30,7 +30,7 @@ export const PERF = CASE_STUDIES.map((p) => ({ id: p.id, name: short(p.name), sc
 );
 const PERF_MIN = Math.min(...PERF.map((p) => p.score));
 const PERF_MAX = Math.max(...PERF.map((p) => p.score));
-const SINCE = JOB.period.split(" — ")[0];
+const SINCE = JOB.period.split(" to ")[0];
 const YEARS = `${STATS[0].value}${STATS[0].suffix}`;
 const FOCUS = PROFILE.focus.split(" · ");
 const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
@@ -319,8 +319,8 @@ const ANSWERS = {
     follow: [F.exp, F.contact, F.speaks],
   }),
   edu: () => ({
-    text: `${EDUCATION.degree}, ${EDUCATION.period.replace(" — ", " to ")}.`,
-    proof: { type: "facts", rows: [["School", EDUCATION.school.split(" — ")[0]], ...EDUCATION.details.map((d) => d.split(/:? (?=[\dA-F.]+$)/))] },
+    text: `${EDUCATION.degree}, ${EDUCATION.period}.`,
+    proof: { type: "facts", rows: [["School", EDUCATION.school.split(", ")[0]], ...EDUCATION.details.map((d) => d.split(/:? (?=[\dA-F.]+$)/))] },
     follow: [F.cert, F.exp, F.cv],
   }),
   cert: () => ({

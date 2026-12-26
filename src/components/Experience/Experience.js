@@ -95,7 +95,7 @@ function Experience() {
         eyebrow="experience"
         title="Two years in,"
         accent="six products live."
-        lead="At CrocoIT I own the front end end-to-end — from mapping user flows to deploying to production. Six products so far, all live."
+        lead="At CrocoIT I own the front end end-to-end, from mapping user flows to deploying to production. Six products so far, all live."
       />
 
       <div className="job-card reveal">

@@ -64,7 +64,7 @@ function Skills() {
         eyebrow="skills"
         title="The tools I"
         accent="work with every day."
-        lead="From React and Next.js to Magento 2 and GraphQL — the stack behind every product above."
+        lead="From React and Next.js to Magento 2 and GraphQL: the stack behind every product above."
       />
 
       {/* terminal readout: which shipped products used the skill in focus */}

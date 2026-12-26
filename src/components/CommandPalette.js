@@ -65,7 +65,7 @@ function CommandPalette() {
       { group: "Actions", label: "Toggle light / dark theme", icon: <FiMoon />, run: toggleTheme },
       {
         group: "Links",
-        label: "GitHub — mazen323",
+        label: "GitHub · mazen323",
         icon: <FiGithub />,
         run: () => window.open(PROFILE.github, "_blank", "noopener"),
       },
