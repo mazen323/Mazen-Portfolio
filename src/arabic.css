@@ -130,3 +130,14 @@ html[lang="ar"] {
 [dir="rtl"] .lib-spine {
   direction: ltr;
 }
+
+/* the mobile menu's "you are here" marker is a Latin-style tag: no tracking
+   or capitals in Arabic, and the pair of toggles stay side by side */
+:lang(ar) .mobile-here,
+:lang(ar) .mobile-pref-label {
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  font-size: 0.75rem;
+}
+[dir="rtl"] .mobile-prefs .lang-opt {
+  direction: rtl;
+}

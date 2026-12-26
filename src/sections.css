@@ -7437,16 +7437,7 @@ body::after {
     display: none;
   }
 }
-@media (max-width: 420px) {
-  html[lang="en"] .brand-cap {
-    display: none;
-  }
-}
-@media (max-width: 340px) {
-  .brand-cap {
-    display: none;
-  }
-}
+
 
 
 /* =====================================================================
@@ -7505,14 +7496,16 @@ body::after {
   background: var(--accent-fill);
   transition: translate 0.5s var(--ease);
 }
-.lang-switch.is-ar .lang-thumb {
+.lang-switch.is-ar .lang-thumb,
+.lang-switch.is-end .lang-thumb {
   translate: 100% 0;
 }
 /* the marker leans toward the language a press will open */
 .lang-switch:hover .lang-thumb {
   translate: 4px 0;
 }
-.lang-switch.is-ar:hover .lang-thumb {
+.lang-switch.is-ar:hover .lang-thumb,
+.lang-switch.is-end:hover .lang-thumb {
   translate: calc(100% - 4px) 0;
 }
 .lang-opt {
@@ -7578,8 +7571,172 @@ body::after {
     padding: 8px 12px;
   }
 }
-@media (max-width: 380px) {
+
+
+/* =====================================================================
+   MOBILE NAV — a calmer bar (mark, name, language, menu) and a menu that
+   says where you are and keeps the two preferences together
+   ===================================================================== */
+@media (max-width: 991px) {
+  /* the theme control moves into the menu; the name takes its place */
+  .nav-actions > .theme-toggle {
+    display: none;
+  }
+  .nav-actions {
+    gap: 8px;
+  }
+  .nav-actions > .lang-switch {
+    width: 76px;
+    height: 40px;
+    padding: 4px;
+    border-color: var(--nav-border);
+  }
+  .nav-actions > .lang-switch .lang-thumb {
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+  }
+  .burger {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+  }
+  .burger span {
+    left: 11px;
+    right: 11px;
+  }
+  .burger span:first-child {
+    top: 15px;
+  }
+  .burger span:last-child {
+    top: 23px;
+  }
+  .burger.is-open span:first-child,
+  .burger.is-open span:last-child {
+    top: 19px;
+  }
+  .burger.is-open {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+  }
+  .burger.is-open span {
+    background: var(--bg-primary);
+  }
+}
+@media (max-width: 350px) {
   .brand-cap {
+    display: none;
+  }
+}
+
+/* the menu: the current section is marked, not just tinted */
+.mobile-links a {
+  position: relative;
+  transition: color 0.3s var(--ease);
+}
+.mobile-links a.is-active {
+  color: var(--text-primary);
+}
+.mobile-links a.is-active::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: 12px;
+  bottom: 12px;
+  width: 6px;
+  border-radius: 0 6px 6px 0;
+  background: var(--accent-fill);
+  border: 1px solid var(--text-primary);
+  border-left: 0;
+}
+.mobile-links a:active {
+  color: var(--accent);
+}
+.mobile-here {
+  margin-left: auto;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--text-primary);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.mobile-foot {
+  gap: 16px;
+}
+.mobile-prefs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mobile-pref {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.mobile-pref-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.mobile-prefs .lang-switch--block {
+  height: 44px;
+  font-size: 0.8125rem;
+}
+.mobile-prefs .lang-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.mobile-prefs .lang-opt svg {
+  flex: none;
+  font-size: 0.8125rem;
+}
+/* short screens: the six links give a little so the footer never clips */
+@media (max-height: 740px) {
+  .mobile-menu {
+    padding-top: 88px;
+  }
+  .mobile-links a {
+    padding: 10px 2px;
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+  }
+}
+/* very small or short phones: the menu scrolls rather than clipping, and
+   gives up what it can spare first */
+.mobile-menu {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 16px;
+}
+@media (max-height: 620px) {
+  .mobile-menu {
+    padding-top: 80px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .mobile-links a {
+    padding: 8px 2px;
+    font-size: 1.5rem;
+  }
+  .mobile-foot {
+    gap: 12px;
+  }
+}
+@media (max-width: 350px) {
+  .mobile-prefs .lang-opt svg {
     display: none;
   }
 }

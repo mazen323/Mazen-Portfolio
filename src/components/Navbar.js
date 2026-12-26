@@ -65,6 +65,31 @@ function ThemeSwitch({ theme, toggleTheme }) {
   );
 }
 
+/** The same two-sided control as the language toggle, for the theme. It
+    lives in the mobile menu, where the bar has no room for it. */
+function ThemeSeg({ theme, toggleTheme }) {
+  const dark = theme === "dark";
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      className={`lang-switch lang-switch--block ${dark ? "is-end" : ""}`}
+      onClick={toggleTheme}
+      aria-label={L("Dark mode", "الوضع الداكن")}
+      dir="ltr"
+    >
+      <span className="lang-thumb" aria-hidden="true" />
+      <span className={`lang-opt ${dark ? "" : "is-on"}`} aria-hidden="true">
+        <BsSunFill /> {L("Light", "فاتح")}
+      </span>
+      <span className={`lang-opt ${dark ? "is-on" : ""}`} aria-hidden="true">
+        <BsMoonStarsFill /> {L("Dark", "داكن")}
+      </span>
+    </button>
+  );
+}
+
 /** Floating "island" navigation with a sliding active pill + full-screen mobile menu. */
 function NavBar() {
   const [scrolled, setScrolled] = useState(false);
@@ -254,6 +279,7 @@ function NavBar() {
                 <a
                   href={`#${id}`}
                   className={active === id ? "is-active" : ""}
+                  aria-current={active === id ? "true" : undefined}
                   onClick={(e) => {
                     e.preventDefault();
                     go(id);
@@ -261,7 +287,11 @@ function NavBar() {
                 >
                   <span className="mobile-n">0{i + 1}</span>
                   {label}
-                  <FiArrowUpRight className="mobile-arrow" aria-hidden="true" />
+                  {active === id ? (
+                    <span className="mobile-here">{L("You are here", "أنت هنا")}</span>
+                  ) : (
+                    <FiArrowUpRight className="mobile-arrow" aria-hidden="true" />
+                  )}
                 </a>
               </li>
             ))}
@@ -278,7 +308,16 @@ function NavBar() {
             </span>
             <FiArrowRight className="cv-teaser-arrow" aria-hidden="true" />
           </button>
-          <LangSwitch section={active} block />
+          <div className="mobile-prefs">
+            <div className="mobile-pref">
+              <span className="mobile-pref-label">{L("Language", "اللغة")}</span>
+              <LangSwitch section={active} block />
+            </div>
+            <div className="mobile-pref">
+              <span className="mobile-pref-label">{L("Theme", "المظهر")}</span>
+              <ThemeSeg theme={theme} toggleTheme={toggleTheme} />
+            </div>
+          </div>
           <div className="mobile-social">
             <a href={PROFILE.github} target="_blank" rel="noreferrer" aria-label="GitHub">
               <AiFillGithub />
