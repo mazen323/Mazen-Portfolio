@@ -55,6 +55,7 @@ function Guide() {
     let raf = 0;
     let lastY = window.scrollY;
     let settle = 0;
+    let look = 0;
     const update = () => {
       raf = 0;
       const line = window.innerHeight * 0.4;
@@ -74,9 +75,17 @@ function Guide() {
       const bot = botRef.current;
       if (bot) {
         const dy = window.scrollY - lastY;
-        if (dy) bot.style.setProperty("--ey", `${dy > 0 ? 2.5 : -2.5}px`);
+        // write the look direction only when it changes, not on every frame
+        const dir = dy > 0 ? 1 : dy < 0 ? -1 : 0;
+        if (dir && dir !== look) {
+          look = dir;
+          bot.style.setProperty("--ey", `${dir * 2.5}px`);
+        }
         clearTimeout(settle);
-        settle = setTimeout(() => bot.style.setProperty("--ey", "0px"), 260);
+        settle = setTimeout(() => {
+          look = 0;
+          bot.style.setProperty("--ey", "0px");
+        }, 260);
       }
       lastY = window.scrollY;
     };

@@ -1,85 +1,88 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FiArrowRight, FiArrowUpRight, FiCheck, FiRotateCcw } from "react-icons/fi";
+import {
+  FiActivity,
+  FiCornerDownRight,
+  FiArrowRight,
+  FiArrowUp,
+  FiArrowUpRight,
+  FiDownload,
+  FiLayers,
+  FiMail,
+  FiPackage,
+  FiRotateCcw,
+  FiUser,
+  FiZap,
+} from "react-icons/fi";
 import VoltBot from "../ui/VoltBot";
-import { CASE_STUDIES, JOB, PILLARS, PROFILE, SKILL_GROUPS } from "../../data/profile";
+import { CASE_STUDIES, PROFILE } from "../../data/profile";
 import useLiveVitals, { VITAL_FORMAT } from "../../hooks/useLiveVitals";
+import { FIRST, PERF, STARTERS, respond, short } from "./voltBrain";
 
-const short = (name) =>
-  name.replace(" Company Website", "").replace(" for Luggage", "").replace(" Online Academy", "").replace(" Pharmacy", "");
-
-// every number below is read from profile.js, never typed in here
-const PERF = CASE_STUDIES.map((p) => ({
-  id: p.id,
-  name: short(p.name),
-  score: (p.lighthouse.find((m) => m.label === "Performance") || {}).score,
-})).filter((p) => p.score != null);
-const PERF_MIN = Math.min(...PERF.map((p) => p.score));
-const PERF_MAX = Math.max(...PERF.map((p) => p.score));
-const SINCE = JOB.period.split(" — ")[0];
-const pick = (key, n) => SKILL_GROUPS.find((g) => g.key === key).items.slice(0, n);
-const STACK = [...pick("fw", 4), ...pick("ecom", 2), ...pick("api", 2), ...pick("lang", 2)];
-
-const TOPICS = [
-  {
-    id: "who",
-    q: "Who is Mazen?",
-    a: `A ${PROFILE.role.toLowerCase()} in ${PROFILE.location}, at ${PROFILE.company} since ${SINCE}. He builds e-commerce and education apps, and owns the UX when there is no designer.`,
-  },
-  {
-    id: "shipped",
-    q: "What has he shipped?",
-    a: `${CASE_STUDIES.length} client products, all live in production. Pick one to open its case study.`,
-  },
-  {
-    id: "fast",
-    q: "How fast are his sites?",
-    a: `Mobile Lighthouse performance runs from ${PERF_MIN} to ${PERF_MAX} on the ${PERF.length} products with a measured score.`,
-  },
-  {
-    id: "stack",
-    q: "What is his stack?",
-    a: `${PROFILE.focus.split(" · ").join(", ")} at the core, with GraphQL and REST data layers behind them.`,
-  },
-  {
-    id: "page",
-    q: "How fast is this page?",
-    a: "I timed it in your browser while it loaded. These numbers are yours, not a lab's.",
-  },
-  {
-    id: "reach",
-    q: "How do I reach him?",
-    a: `Email is the fastest way. His résumé fits on one page.`,
-  },
-];
+const ICONS = { user: FiUser, package: FiPackage, zap: FiZap, layers: FiLayers, activity: FiActivity, mail: FiMail };
+const HELLO = `Hi, I'm Volt, ${FIRST}'s guide. Ask me anything about his work, his stack or his results.`;
 
 function jump(id) {
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: "smooth", block: id.startsWith("case-") ? "center" : "start" });
 }
 
-/** The proof under an answer: real data, shown once Volt has finished the sentence. */
-function Proof({ id, vitals }) {
-  if (id === "who")
+/** What Volt shows under an answer: real data, once the sentence is finished. */
+function Proof({ proof, vitals, onAsk }) {
+  const { type } = proof;
+  if (type === "chips")
     return (
-      <ul className="volt-chips">
-        {PILLARS.map((p) => (
-          <li key={p.key}>{p.title}</li>
+      <ul className={`volt-chips ${proof.mono ? "volt-chips--mono" : ""}`}>
+        {proof.items.map((s) => (
+          <li key={s}>{s}</li>
         ))}
       </ul>
     );
-  if (id === "shipped")
+  if (type === "projects")
     return (
       <div className="volt-list">
-        {CASE_STUDIES.map((p, i) => (
-          <button type="button" key={p.id} onClick={() => jump(`case-${p.id}`)}>
-            <span>{String(i + 1).padStart(2, "0")}</span>
-            {short(p.name)}
-            <FiArrowUpRight aria-hidden="true" />
-          </button>
-        ))}
+        {proof.ids.map((id, i) => {
+          const p = CASE_STUDIES.find((c) => c.id === id);
+          return (
+            <button
+              type="button"
+              key={id}
+              onClick={() => onAsk({ say: `Tell me about ${short(p.name)}`, to: { intent: "project", project: id } })}
+            >
+              <span>{String(i + 1).padStart(2, "0")}</span>
+              {short(p.name)}
+              <FiArrowRight aria-hidden="true" />
+            </button>
+          );
+        })}
       </div>
     );
-  if (id === "fast")
+  if (type === "project" || type === "scores") {
+    const p = CASE_STUDIES.find((c) => c.id === proof.id);
+    return (
+      <div className="volt-case">
+        <span className="volt-case-kind">{p.category}</span>
+        {type === "scores" && (
+          <div className="volt-scores">
+            {[...p.lighthouse.map((m) => [m.label, m.score]), ...(p.vitals || []).map((v) => [v.label, v.value])].map(([k, v]) => (
+              <div key={k}>
+                <strong>{v}</strong>
+                <span>{k}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="volt-links">
+          <button type="button" onClick={() => jump(`case-${p.id}`)}>
+            Case study <FiArrowRight aria-hidden="true" />
+          </button>
+          <a href={p.url} target="_blank" rel="noopener noreferrer">
+            {p.domain} <FiArrowUpRight aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    );
+  }
+  if (type === "bars")
     return (
       <div className="volt-bars">
         {PERF.map((p, i) => (
@@ -93,15 +96,7 @@ function Proof({ id, vitals }) {
         ))}
       </div>
     );
-  if (id === "stack")
-    return (
-      <ul className="volt-chips volt-chips--mono">
-        {STACK.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ul>
-    );
-  if (id === "page")
+  if (type === "vitals")
     return (
       <div className="volt-vitals">
         {Object.keys(VITAL_FORMAT).map((k) => (
@@ -112,9 +107,55 @@ function Proof({ id, vitals }) {
         ))}
       </div>
     );
+  if (type === "facts")
+    return (
+      <dl className="volt-facts">
+        {proof.rows.map(([k, v]) => (
+          <div key={k + v}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  if (type === "links")
+    return (
+      <div className="volt-links">
+        {proof.links.map((l) =>
+          l.jump ? (
+            <button type="button" key={l.label} onClick={() => jump(l.jump)}>
+              {l.label} <FiArrowRight aria-hidden="true" />
+            </button>
+          ) : (
+            <a
+              key={l.label}
+              href={l.href}
+              className={l.primary ? "is-primary" : ""}
+              download={l.download}
+              {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
+              {l.label} {l.download ? <FiDownload aria-hidden="true" /> : <FiArrowUpRight aria-hidden="true" />}
+            </a>
+          )
+        )}
+      </div>
+    );
+  if (type === "send")
+    return (
+      <div className="volt-links">
+        <a
+          className="is-primary"
+          href={`mailto:${PROFILE.email}?subject=${encodeURIComponent("A question from your portfolio")}&body=${encodeURIComponent(proof.said || "")}`}
+        >
+          <FiMail aria-hidden="true" /> Send it to {FIRST}
+        </a>
+      </div>
+    );
   return (
-    <div className="volt-reach">
-      <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+    <div className="volt-links">
+      <a className="is-primary" href={`mailto:${PROFILE.email}`}>
+        {PROFILE.email}
+      </a>
       <button type="button" onClick={() => jump("resume")}>
         See the résumé <FiArrowRight aria-hidden="true" />
       </button>
@@ -123,19 +164,21 @@ function Proof({ id, vitals }) {
 }
 
 /**
- * "Ask Volt": the hero's chat window. The visitor picks a question and the
- * robot types the answer. The answers are scripted, the numbers under them are real.
- * Nothing here runs on a timer: it only speaks when it is asked.
+ * "Ask Volt": the hero's assistant. The visitor asks in their own words (or
+ * taps a suggestion) and the robot types an answer built from profile.js.
+ * Nothing here runs on a timer: it only speaks when it is spoken to.
  */
 function VoltCard() {
   const [msgs, setMsgs] = useState([]);
   const [typed, setTyped] = useState(0);
-  const [asked, setAsked] = useState([]);
+  const [draft, setDraft] = useState("");
+  const ctxRef = useRef({});
   const threadRef = useRef(null);
   const botRef = useRef(null);
   const vitals = useLiveVitals();
   const last = msgs[msgs.length - 1];
   const done = !last || typed >= last.text.length;
+  const started = msgs.length > 0;
 
   // type the newest reply out, after a short beat of "thinking"
   useEffect(() => {
@@ -150,8 +193,8 @@ function VoltCard() {
     const wait = setTimeout(() => {
       tick = setInterval(() => {
         setTyped((n) => {
-          if (n + 2 >= total) clearInterval(tick);
-          return Math.min(total, n + 2);
+          if (n + 3 >= total) clearInterval(tick);
+          return Math.min(total, n + 3);
         });
       }, 24);
     }, 520);
@@ -167,13 +210,28 @@ function VoltCard() {
     el.scrollTop = el.scrollHeight;
   }, [msgs, typed]);
 
-  const ask = (t) => {
-    setMsgs((m) => [...m, { from: "me", id: `q${m.length}`, text: t.q }, { from: "volt", id: `a${m.length}`, text: t.a, topic: t.id }]);
-    setAsked((a) => (a.includes(t.id) ? a : [...a, t.id]));
+  // one path for typed questions and tapped suggestions alike
+  const ask = (input) => {
+    const said = input.text || input.say || input.label;
+    const reply = respond(input.to ? { to: input.to, text: said } : { text: said }, ctxRef.current);
+    ctxRef.current = reply.ctx;
+    setMsgs((m) => [
+      ...m,
+      { from: "me", id: `q${m.length}`, text: said },
+      { from: "volt", id: `a${m.length}`, text: reply.text, proof: reply.proof, follow: reply.follow },
+    ]);
+  };
+  const send = (e) => {
+    e.preventDefault();
+    const said = draft.trim();
+    if (!said) return;
+    ask({ text: said });
+    setDraft("");
   };
   const reset = () => {
+    ctxRef.current = {};
     setMsgs([]);
-    setAsked([]);
+    setDraft("");
   };
 
   // Volt's eyes follow a mouse over the window
@@ -188,6 +246,8 @@ function VoltCard() {
     botRef.current.style.setProperty("--ey", "0px");
   };
 
+  const follow = (last && last.follow) || [];
+
   return (
     <div className={`volt ${done ? "is-done" : "is-typing"}`} onPointerMove={onMove} onPointerLeave={onLeave}>
       <div className="volt-head">
@@ -200,25 +260,43 @@ function VoltCard() {
         <span className="volt-id">
           <strong>Volt</strong>
           <span>
-            <span className="volt-on" aria-hidden="true" /> Mazen's guide · scripted answers, real data
+            <span className="volt-on" aria-hidden="true" /> {done ? `Online · ${FIRST}'s portfolio guide` : "Typing…"}
           </span>
         </span>
-        {msgs.length > 0 && (
-          <button type="button" className="volt-reset" onClick={reset} aria-label="Clear the chat">
-            <FiRotateCcw aria-hidden="true" />
-          </button>
-        )}
+        <button type="button" className="volt-reset" onClick={reset} disabled={!started} aria-label="Start a new chat">
+          <FiRotateCcw aria-hidden="true" />
+        </button>
       </div>
 
       <div className="volt-thread" ref={threadRef} role="log" aria-label="Chat with Volt" tabIndex={0}>
-        {/* nothing asked yet: Volt introduces itself */}
-        {msgs.length === 0 && (
-          <div className="volt-empty">
-            <span className="volt-empty-bot">
-              <VoltBot />
-            </span>
-            <strong>Hi, I'm Volt</strong>
-            <p>Mazen's guide. Pick a question and I'll answer with his real numbers.</p>
+        {/* Volt opens the conversation, then offers a few places to start */}
+        <div className="volt-row">
+          <span className="volt-ava" aria-hidden="true">
+            <VoltBot />
+          </span>
+          <div className="volt-msg volt-msg--volt is-full">
+            <p>{HELLO}</p>
+          </div>
+        </div>
+        {!started && (
+          <div className="volt-start">
+            <span className="volt-label">Try asking about</span>
+            <div className="volt-tiles" role="group" aria-label="Suggested questions">
+              {STARTERS.map((s) => {
+                const Icon = ICONS[s.icon];
+                return (
+                  <button key={s.label} type="button" className="volt-tile" style={{ "--i": STARTERS.indexOf(s) }} onClick={() => ask(s)} aria-label={s.say}>
+                    <span className="volt-tile-ico" aria-hidden="true">
+                      <Icon />
+                    </span>
+                    <span className="volt-tile-txt">
+                      <strong>{s.label}</strong>
+                      <small>{s.sub}</small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
         {msgs.map((m, i) => {
@@ -226,53 +304,74 @@ function VoltCard() {
           const full = !live || done;
           if (m.from === "me")
             return (
-              <p className="volt-msg volt-msg--me" key={m.id}>
+              <p className="volt-msg volt-msg--me" key={m.id} dir="auto">
                 {m.text}
               </p>
             );
           return (
-            <div className={`volt-msg volt-msg--volt ${full ? "is-full" : ""}`} key={m.id}>
-              <p>
-                {/* the whole sentence for screen readers, the typed part for the eye */}
-                <span className="volt-sr">{m.text}</span>
-                <span aria-hidden="true">
-                  {live && typed === 0 ? (
-                    <span className="volt-dots">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                  ) : (
-                    m.text.slice(0, live ? typed : m.text.length)
-                  )}
-                  {live && typed > 0 && !done && <span className="volt-caret" />}
-                </span>
-              </p>
-              {m.topic && full && (
-                <div className="volt-proof">
-                  <Proof id={m.topic} vitals={vitals} />
-                </div>
-              )}
+            <div className="volt-row" key={m.id}>
+              <span className="volt-ava" aria-hidden="true">
+                <VoltBot />
+              </span>
+              <div className={`volt-msg volt-msg--volt ${full ? "is-full" : ""}`}>
+                <p>
+                  {/* the whole sentence for screen readers, the typed part for the eye */}
+                  <span className="volt-sr">{m.text}</span>
+                  <span aria-hidden="true">
+                    {live && typed === 0 ? (
+                      <span className="volt-dots">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                    ) : (
+                      m.text.slice(0, live ? typed : m.text.length)
+                    )}
+                    {live && typed > 0 && !done && <span className="volt-caret" />}
+                  </span>
+                </p>
+                {m.proof && full && (
+                  <div className="volt-proof">
+                    <Proof proof={m.proof} vitals={vitals} onAsk={ask} />
+                  </div>
+                )}
+              </div>
             </div>
           );
         })}
       </div>
 
       <div className="volt-ask">
-        <span className="volt-ask-label">Ask Volt</span>
-        <div className="volt-ask-row" role="group" aria-label="Questions for Volt">
-          {TOPICS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`volt-chip ${asked.includes(t.id) ? "is-asked" : ""}`}
-              onClick={() => ask(t)}
-            >
-              {asked.includes(t.id) && <FiCheck aria-hidden="true" />}
-              {t.q}
-            </button>
-          ))}
-        </div>
+        {/* where this answer can lead: the suggestions change with the conversation */}
+        {started && done && follow.length > 0 && (
+          <div className="volt-ask-row" role="group" aria-label="Suggested follow-ups" key={last.id}>
+            {follow.map((f) => (
+              <button key={f.label} type="button" className="volt-chip" onClick={() => ask(f)} aria-label={f.say}>
+                <FiCornerDownRight aria-hidden="true" />
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
+        <form className="volt-form" onSubmit={send}>
+          <label className="volt-sr" htmlFor="volt-input">
+            Ask Volt about {FIRST}
+          </label>
+          <input
+            id="volt-input"
+            type="text"
+            dir="auto"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder={started ? "Ask a follow-up…" : `Ask anything about ${FIRST}…`}
+            autoComplete="off"
+            maxLength={160}
+            enterKeyHint="send"
+          />
+          <button type="submit" className="volt-send" disabled={!draft.trim()} aria-label="Send">
+            <FiArrowUp aria-hidden="true" />
+          </button>
+        </form>
       </div>
     </div>
   );

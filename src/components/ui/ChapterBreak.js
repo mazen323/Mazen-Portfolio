@@ -62,6 +62,7 @@ function ChapterBreak({ command, output, figure, n, total }) {
     // only follow the scroll while this break is near the screen
     const io = new IntersectionObserver(
       ([entry]) => {
+        root.classList.toggle("is-near", entry.isIntersecting);
         if (entry.isIntersecting) {
           window.addEventListener("scroll", onScroll, { passive: true });
           onScroll();

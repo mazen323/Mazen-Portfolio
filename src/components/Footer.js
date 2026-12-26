@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Container } from "react-bootstrap";
 import { FiArrowUp, FiArrowUpRight, FiDownload } from "react-icons/fi";
 import { CV_FILE, CV_FILE_NAME, NAV_LINKS, PROFILE } from "../data/profile";
@@ -21,9 +21,18 @@ function go(e, id) {
 function Footer() {
   const year = new Date().getFullYear();
   const time = useCairoTime();
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+
+  // Volt waves goodbye when the footer comes into view (not forever, off screen)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.2 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <footer className="footer foot">
+    <footer className={`footer foot ${seen ? "is-seen" : ""}`} ref={ref}>
       <Container>
         {/* Volt signs off: the guide's last line lives here, where the tour ends */}
         <div className="foot-bye">

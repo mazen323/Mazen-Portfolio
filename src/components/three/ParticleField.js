@@ -559,6 +559,8 @@ function ParticleField() {
     };
     measure();
     let target = 0; // continuous form index (0 = terrain … 6 = @)
+    let asleep = false; // true once the terrain is fully gone: no frames, no canvas layer
+    let wake = () => {};
     let stageTarget = 0; // 1 while a chapter break is centred on screen
     let stageShift = 0; // px the nearest break sits above/below its resting spot
     const ease = (k) => k * k * (3 - 2 * k);
@@ -580,6 +582,8 @@ function ParticleField() {
       target = Math.min(SECTIONS.length - 1, t);
       stageTarget = stage;
       stageShift = Number.isFinite(nearest) ? nearest : 0;
+      // asleep past the hero: wake only when the terrain is about to show again
+      if (asleep && target < 1) wake();
     };
     // re-measure only when the page height actually changes (preloader,
     // images, fonts, expanding cards) instead of forcing layout every second
@@ -712,10 +716,31 @@ function ParticleField() {
       // the last frame instead of redrawing a near-invisible full-screen
       // canvas (and re-compositing every blurred card above it) 60×/s
       // past the hero nothing is visible: stop drawing the canvas altogether
-      const idle = wave < 0.005 && Math.abs(target - current) < 0.002;
+      // (the old test also waited for the morph to settle, which never happens
+      // while the page is moving, so the invisible canvas was redrawn on every
+      // scroll frame; and an idle loop still cost a callback per frame)
+      const idle = wave < 0.005 && target >= 1;
       if (!idle || !idleDrawn) renderer.render(scene, camera);
       idleDrawn = idle;
+      if (idle && !reduced) {
+        asleep = true;
+        current = target;
+        mount.style.visibility = "hidden";
+        return;
+      }
       if (running && !reduced) frame = requestAnimationFrame(render);
+    };
+    wake = () => {
+      asleep = false;
+      idleDrawn = false;
+      mount.style.visibility = "";
+      current = Math.min(current, 1);
+      clock.getDelta();
+      lastY = window.scrollY;
+      if (running) {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(render);
+      }
     };
     render();
 
@@ -726,7 +751,7 @@ function ParticleField() {
       } else if (!running) {
         running = true;
         clock.getDelta();
-        render();
+        if (!asleep) render();
       }
     };
     document.addEventListener("visibilitychange", onVisibility);
