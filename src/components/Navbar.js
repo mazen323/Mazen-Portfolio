@@ -139,9 +139,10 @@ function NavBar() {
             }}
             aria-label="Mazen Ahmed — back to top"
           >
-            <Logo size={34} />
-            <span className="brand-text">
-              Mazen<span className="brand-dot">.</span>
+            <Logo size={36} />
+            <span className="brand-cap" aria-hidden="true">
+              <strong>{PROFILE.name}</strong>
+              <span>Front-End Dev</span>
             </span>
           </a>
 

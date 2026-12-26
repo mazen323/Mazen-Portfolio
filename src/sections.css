@@ -6839,3 +6839,332 @@ body::after {
 .audit {
   will-change: auto;
 }
+
+/* =====================================================================
+   ABOUT PORTRAIT — a framed studio print: viewfinder corners, a live
+   Cairo stamp, and a nameplate that carries the social links
+   ===================================================================== */
+.bento-photo {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  border-color: var(--text-primary);
+  background: var(--bg-elevated);
+  box-shadow: 6px 6px 0 var(--accent-fill);
+}
+.portrait {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 21px 21px 0 0;
+  background: #1c1c1b;
+}
+.bento-photo .portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.bento-photo:hover .portrait img {
+  transform: scale(1.03);
+}
+.portrait-tick {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 0 solid rgba(241, 238, 230, 0.72);
+}
+.portrait-tick--tl {
+  top: 16px;
+  left: 16px;
+  border-width: 2px 0 0 2px;
+}
+.portrait-tick--tr {
+  top: 16px;
+  right: 16px;
+  border-width: 2px 2px 0 0;
+}
+.portrait-tick--bl {
+  bottom: 16px;
+  left: 16px;
+  border-width: 0 0 2px 2px;
+}
+.portrait-tick--br {
+  right: 16px;
+  bottom: 16px;
+  border-width: 0 2px 2px 0;
+}
+.portrait-chip {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(241, 238, 230, 0.24);
+  background: #0c0c0a;
+  color: #f1eee6;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.portrait-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d4ff3a;
+}
+.bento-photo figcaption.portrait-plate {
+  position: static;
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 0;
+  border-top: 1px solid var(--text-primary);
+  border-radius: 0 0 21px 21px;
+  background: var(--bg-elevated);
+}
+.portrait-id {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.bento-photo figcaption .portrait-id strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+.bento-photo figcaption .portrait-id span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.portrait-links {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+.portrait-links a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  transition:
+    background-color 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+.portrait-links a:hover {
+  border-color: var(--text-primary);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+.portrait-links a:active {
+  scale: 0.98;
+}
+@media (max-width: 767px) {
+  /* phones: the whole square print, uncropped, as the section's opening frame */
+  .bento-photo {
+    aspect-ratio: auto;
+    margin-right: 4px;
+    box-shadow: 4px 4px 0 var(--accent-fill);
+  }
+  .portrait {
+    flex: none;
+    aspect-ratio: 1 / 1;
+  }
+  .bento-photo .portrait img {
+    object-position: center;
+  }
+}
+@media (max-width: 767px) {
+  /* phones: the three facts read as one spec sheet instead of three boxes */
+  .bento .bento-fact,
+  .bento .bento-fact--langs {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 0;
+    align-items: center;
+    min-height: 0;
+    padding: 16px;
+  }
+  .bento-fact + .bento-fact {
+    margin-top: -13px;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  .bento-fact:has(+ .bento-fact) {
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  .bento-fact .bento-label {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+  .bento-fact .bento-big {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 28px;
+    letter-spacing: -0.02em;
+  }
+  .bento-fact .bento-small {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    font-size: 0.875rem;
+    line-height: 20px;
+  }
+  .bento-fact .bento-chip {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    margin: 0;
+  }
+  .bento-fact .bento-pulse {
+    display: none;
+  }
+  .bento-fact--langs .bento-langs {
+    grid-column: 2 / -1;
+    grid-row: 1 / 3;
+    margin: 0;
+    gap: 24px;
+  }
+}
+
+/* =====================================================================
+   MOBILE SECTIONS — each case study is its own framed card, skills read
+   as one sheet, and the open book fills its first page
+   ===================================================================== */
+@media (max-width: 767px) {
+  /* work: a long scroll of loose blocks becomes six clear cards */
+  .case-list {
+    gap: 24px;
+  }
+  .case,
+  .case--flip {
+    gap: 0;
+    padding: 8px;
+    border-radius: 24px;
+    border: 1px solid var(--card-border);
+    background: var(--bg-elevated);
+  }
+  .case .browser {
+    border-radius: 16px;
+    box-shadow: none;
+  }
+  .case .case-body {
+    padding: 16px 8px 8px;
+  }
+  .case-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  /* the live site is the card's main way out: a full-width button, not a text link */
+  .case-foot .text-link {
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    border-radius: 999px;
+    border: 1px solid var(--text-primary);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-weight: 600;
+    transition: background-color 0.3s var(--ease);
+  }
+  .case-foot .text-link:hover {
+    background: var(--accent-fill);
+    color: var(--on-accent);
+    text-decoration: none;
+  }
+  .case-foot .text-link:active {
+    scale: 0.98;
+  }
+
+  /* library: the screenshot takes more of its page */
+  .lib-swipe .lib-shot img {
+    aspect-ratio: 4 / 3;
+    object-position: top left;
+  }
+}
+@media (max-width: 767px) {
+  /* skills: six stacked boxes become one sheet with ruled rows */
+  .skill-grid .skill-card {
+    margin: -1px 0 0;
+    padding: 20px 16px;
+    border-radius: 0;
+  }
+  .skill-grid .skill-card:first-child {
+    margin-top: 0;
+    border-radius: 20px 20px 0 0;
+  }
+  .skill-grid .skill-card:last-child {
+    border-radius: 0 0 20px 20px;
+  }
+  .skill-grid {
+    margin-bottom: 12px;
+  }
+}
+
+/* =====================================================================
+   BRAND — the "MA" tape and its two-line caption replace the old tile
+   and wordmark
+   ===================================================================== */
+.brand-logo {
+  flex: none;
+  overflow: visible;
+  border-radius: 0;
+  box-shadow: none;
+  transition: transform 0.5s var(--ease);
+}
+.nav-brand {
+  gap: 12px;
+}
+.nav-brand:hover .brand-logo {
+  box-shadow: none;
+  transform: translateY(-2px) rotate(-2deg);
+}
+.brand-cap {
+  display: grid;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.brand-cap strong {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.brand-cap span {
+  color: var(--text-muted);
+}
+.foot-brand .brand-logo {
+  margin-top: 4px;
+}

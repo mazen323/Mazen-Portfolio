@@ -49,7 +49,7 @@ function Footer() {
 
         <div className="foot-grid">
           <div className="foot-brand">
-            <Logo size={40} animated={false} />
+            <Logo size={44} animated={false} />
             <div>
               <h3 className="foot-name">{PROFILE.fullName}</h3>
               <p>

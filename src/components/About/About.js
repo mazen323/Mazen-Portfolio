@@ -1,8 +1,7 @@
 import React from "react";
 import { Container } from "react-bootstrap";
-import Tilt from "react-parallax-tilt";
-import { FiZap, FiShoppingBag, FiLayout } from "react-icons/fi";
-import myImg from "../../Assets/Projects/Mazen_Elbardan.jpg";
+import { FiGithub, FiLayout, FiLinkedin, FiShoppingBag, FiZap } from "react-icons/fi";
+import myImg from "../../Assets/mazen-portrait.webp";
 import SectionHeader from "../ui/SectionHeader";
 import useCairoTime, { tenureSince } from "../../hooks/useCairoTime";
 import { PROFILE, PILLARS, LANGUAGES, JOB } from "../../data/profile";
@@ -21,17 +20,31 @@ function About() {
       <div className="bento">
         {/* portrait */}
         <figure className="bento-tile bento-photo reveal">
-          <Tilt
-            tiltMaxAngleX={5}
-            tiltMaxAngleY={5}
-            glareEnable={false}
-            className="bento-photo-tilt"
-          >
-            <img src={myImg} alt="Mazen Ahmed" loading="lazy" />
-          </Tilt>
-          <figcaption>
-            <strong>{PROFILE.fullName}</strong>
-            <span>{PROFILE.role}</span>
+          <div className="portrait">
+            <img src={myImg} alt={`Portrait of ${PROFILE.name}`} width="1000" height="1000" loading="lazy" decoding="async" />
+            {/* viewfinder corners: the same drafting marks the section breaks use */}
+            <span className="portrait-tick portrait-tick--tl" aria-hidden="true" />
+            <span className="portrait-tick portrait-tick--tr" aria-hidden="true" />
+            <span className="portrait-tick portrait-tick--bl" aria-hidden="true" />
+            <span className="portrait-tick portrait-tick--br" aria-hidden="true" />
+            <span className="portrait-chip">
+              <i aria-hidden="true" />
+              Cairo · <time>{time}</time>
+            </span>
+          </div>
+          <figcaption className="portrait-plate">
+            <span className="portrait-id">
+              <strong>{PROFILE.fullName}</strong>
+              <span>{PROFILE.role}</span>
+            </span>
+            <span className="portrait-links">
+              <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">
+                <FiGithub aria-hidden="true" />
+              </a>
+              <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">
+                <FiLinkedin aria-hidden="true" />
+              </a>
+            </span>
           </figcaption>
         </figure>
 
