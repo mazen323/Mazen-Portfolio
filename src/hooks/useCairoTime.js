@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { RTL, arCount } from "../i18n";
 
 const fmt = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
@@ -25,6 +26,12 @@ export function tenureSince(isoMonth) {
   if (months < 0) months = 0;
   const yrs = Math.floor(months / 12);
   const mos = months % 12;
+  if (RTL) {
+    const ar = [];
+    if (yrs) ar.push(arCount(yrs, "سنة", "سنتان", "سنوات", "سنة"));
+    if (mos) ar.push(arCount(mos, "شهر", "شهران", "أشهر", "شهرًا"));
+    return ar.join(" و") || "جديد";
+  }
   const parts = [];
   if (yrs) parts.push(`${yrs} yr${yrs > 1 ? "s" : ""}`);
   if (mos) parts.push(`${mos} mo${mos > 1 ? "s" : ""}`);

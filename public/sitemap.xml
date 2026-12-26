@@ -1,10 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://mazen323.github.io/Mazen-Portfolio/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mazen323.github.io/Mazen-Portfolio/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://mazen323.github.io/Mazen-Portfolio/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mazen323.github.io/Mazen-Portfolio/" />
     <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://mazen323.github.io/Mazen-Portfolio/og-image.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://mazen323.github.io/Mazen-Portfolio/ar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mazen323.github.io/Mazen-Portfolio/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://mazen323.github.io/Mazen-Portfolio/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mazen323.github.io/Mazen-Portfolio/" />
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
     <image:image>
       <image:loc>https://mazen323.github.io/Mazen-Portfolio/og-image.png</image:loc>
     </image:image>

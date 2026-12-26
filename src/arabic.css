@@ -1,0 +1,132 @@
+/* =====================================================================
+   ARABIC — hand-written rules for the /ar/ version.
+   Mirroring of left/right is generated into *.bidi.css. This file holds
+   what a mirror cannot decide: type, rhythm and the parts that stay
+   left-to-right.
+   ===================================================================== */
+
+/* Latin first, so React.js and numbers keep the site's own faces and
+   Arabic falls through to its pair: Alexandria for display, Plex for text */
+html[lang="ar"] {
+  --font-body: "Manrope", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-display: "Bricolage Grotesque", "Alexandria", "IBM Plex Sans Arabic", sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Sans Arabic", ui-monospace, monospace;
+}
+
+/* Arabic letters join: tracking pulls them apart. English islands
+   (lang="en") keep theirs. */
+:lang(ar) {
+  letter-spacing: 0 !important;
+}
+:lang(ar) em,
+:lang(ar) cite {
+  font-style: normal;
+}
+
+/* arrows that mean "forward" point the way the page reads */
+[dir="rtl"] .dir-icon {
+  scale: -1 1;
+}
+
+/* code, addresses and file names read left to right inside Arabic text */
+[dir="rtl"] time,
+[dir="rtl"] kbd,
+[dir="rtl"] .browser-url,
+[dir="rtl"] .mobile-mail,
+[dir="rtl"] .foot-mail,
+[dir="rtl"] .volt-chips--mono li {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* a chip follows its own text: "JavaScript (ES6+)" stays intact, Arabic stays Arabic */
+[dir="rtl"] .chip {
+  unicode-bidi: plaintext;
+}
+
+/* ---------- headings ---------- */
+/* Arabic carries marks above and below the line: it needs air that
+   Latin display type does not, and a slanted Arabic face is a distortion */
+:lang(ar) .section-title {
+  line-height: 1.5;
+}
+:lang(ar) .section-title .gradient-text,
+:lang(ar) .hero-hl--alt {
+  font-style: normal;
+}
+/* the word mask must not cut a hamza or a descender */
+[dir="rtl"] .w {
+  padding: 0.3em 0.07em;
+  margin: -0.3em -0.07em;
+}
+:lang(ar) .hero-statement {
+  font-size: clamp(1.875rem, 3.5vw, 3rem);
+  line-height: 1.35;
+}
+:lang(ar) .tagline-text {
+  line-height: 1.45;
+}
+
+/* ---------- the name ---------- */
+/* joined letters overlap, so a hollow stroke would show every seam:
+   fill in the page colour and paint the stroke underneath it */
+:lang(ar) .hero-name-outline {
+  color: var(--bg-primary);
+  paint-order: stroke fill;
+  -webkit-text-stroke-width: 4px;
+}
+:lang(ar) .hero-name {
+  font-size: clamp(3rem, 9vw, 9.5rem);
+  line-height: 1.25;
+  padding-bottom: 0.12em;
+}
+:lang(ar) .foot-mark {
+  font-size: 13vw;
+  line-height: 1.35;
+}
+@media (max-width: 767px) {
+  :lang(ar) .hero-name {
+    font-size: 21vw;
+    line-height: 1.3;
+  }
+  :lang(ar) .hero-name-outline {
+    -webkit-text-stroke-width: 3px;
+  }
+}
+
+/* ---------- the book ---------- */
+/* An Arabic book opens from the right. The whole spread is mirrored as
+   one object, then each page's content is turned back to face the reader,
+   so the leaves turn the right way without a second set of 3D rules. */
+[dir="rtl"] .lib-spread {
+  direction: ltr;
+  transform: scaleX(-1);
+}
+[dir="rtl"] .lib-spread .lib-page {
+  direction: rtl;
+}
+[dir="rtl"] .lib-spread .lib-page > * {
+  transform: scaleX(-1);
+}
+
+/* the reveal sentence keeps an upright accent */
+:lang(ar) .tagline-w--accent {
+  font-style: normal;
+}
+
+/* progress fills from the side reading starts on */
+[dir="rtl"] .scroll-progress,
+[dir="rtl"] .dock-track span {
+  transform-origin: right center;
+}
+
+/* the mirror zeroes the right side: give the container gutter back */
+[dir="rtl"] .tagline-text {
+  padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+}
+
+/* ---------- the shelf ---------- */
+/* a spine is laid out the same way in both languages (title sitting on the
+   bands); only the order of the books on the shelf follows the language */
+[dir="rtl"] .lib-spine {
+  direction: ltr;
+}

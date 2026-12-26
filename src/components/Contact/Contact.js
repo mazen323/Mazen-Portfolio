@@ -4,6 +4,7 @@ import { FiMail, FiCopy, FiCheck, FiPhone, FiGithub, FiLinkedin, FiDownload } fr
 import SectionHeader from "../ui/SectionHeader";
 import useCairoTime from "../../hooks/useCairoTime";
 import { PROFILE, CV_FILE } from "../../data/profile";
+import { L } from "../../i18n";
 
 export async function copyText(text) {
   try {
@@ -30,16 +31,19 @@ function Contact() {
       <div className="contact-card reveal">
         <SectionHeader
           index="06"
-          eyebrow="contact"
-          title="Got a role or a product in mind?"
-          accent="Let's build it."
-          lead="I'm always glad to talk about front-end roles, e-commerce products and performance work. Email is the fastest way to reach me."
+          eyebrow={L("contact", "تواصل")}
+          title={L("Got a role or a product in mind?", "لديك وظيفة أو منتج في بالك؟")}
+          accent={L("Let's build it.", "لنبنِه معًا.")}
+          lead={L(
+            "I'm always glad to talk about front-end roles, e-commerce products and performance work. Email is the fastest way to reach me.",
+            "يسعدني دائمًا الحديث عن وظائف الواجهات الأمامية ومنتجات التجارة الإلكترونية وتحسين الأداء. البريد الإلكتروني أسرع طريقة للوصول إليّ."
+          )}
           align="center"
         />
 
         <p className="contact-clock">
           <span className="contact-clock-dot" aria-hidden="true" />
-          It is <time>{time}</time> in Cairo right now
+          {L("It is", "الساعة الآن")} <time>{time}</time> {L("in Cairo right now", "في القاهرة")}
         </p>
 
         <div className="contact-actions">
@@ -54,11 +58,11 @@ function Contact() {
           >
             {copied ? (
               <>
-                <FiCheck /> Copied
+                <FiCheck /> {L("Copied", "تم النسخ")}
               </>
             ) : (
               <>
-                <FiCopy /> Copy email
+                <FiCopy /> {L("Copy email", "نسخ البريد")}
               </>
             )}
           </button>
@@ -67,7 +71,7 @@ function Contact() {
         <ul className="contact-links">
           <li>
             <a href={PROFILE.phoneHref}>
-              <FiPhone /> {PROFILE.phone}
+              <FiPhone /> <span dir="ltr">{PROFILE.phone}</span>
             </a>
           </li>
           <li>
@@ -82,7 +86,7 @@ function Contact() {
           </li>
           <li>
             <a href={CV_FILE} target="_blank" rel="noreferrer">
-              <FiDownload /> CV (PDF)
+              <FiDownload /> {L("CV (PDF)", "السيرة الذاتية (PDF)")}
             </a>
           </li>
         </ul>

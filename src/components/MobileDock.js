@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { FiArrowDown, FiArrowUp } from "react-icons/fi";
+import { L } from "../i18n";
 
 // every stop on the page, in order
 const STOPS = [
-  { id: "home", label: "Intro" },
-  { id: "about", label: "About" },
-  { id: "library", label: "Library" },
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Work" },
-  { id: "skills", label: "Skills" },
-  { id: "resume", label: "Resume" },
-  { id: "contact", label: "Contact" },
+  { id: "home", label: L("Intro", "البداية") },
+  { id: "about", label: L("About", "نبذة") },
+  { id: "library", label: L("Library", "المكتبة") },
+  { id: "experience", label: L("Experience", "الخبرة") },
+  { id: "projects", label: L("Work", "الأعمال") },
+  { id: "skills", label: L("Skills", "المهارات") },
+  { id: "resume", label: L("Resume", "السيرة الذاتية") },
+  { id: "contact", label: L("Contact", "تواصل") },
 ];
 
 function goTo(id) {
@@ -59,18 +60,18 @@ function MobileDock() {
   const next = STOPS[at + 1];
 
   return (
-    <nav className={`dock ${shown ? "is-shown" : ""}`} aria-label="Section steps" inert={shown ? undefined : ""}>
+    <nav className={`dock ${shown ? "is-shown" : ""}`} aria-label={L("Section steps", "التنقل بين الأقسام")} inert={shown ? undefined : ""}>
       <button
         type="button"
         className="dock-btn"
         onClick={() => goTo(STOPS[at - 1].id)}
         disabled={at === 0}
-        aria-label="Previous section"
+        aria-label={L("Previous section", "القسم السابق")}
       >
         <FiArrowUp aria-hidden="true" />
       </button>
       <span className="dock-label" aria-live="polite">
-        <span className="dock-n">{next ? `next · ${next.label}` : "last stop"}</span>
+        <span className="dock-n">{next ? `${L("next", "التالي")} · ${next.label}` : L("last stop", "المحطة الأخيرة")}</span>
         {/* re-keyed so the name rolls in when the section changes */}
         <span className="dock-name" key={at}>
           {STOPS[at].label}
@@ -84,7 +85,7 @@ function MobileDock() {
         className="dock-btn"
         onClick={() => goTo(STOPS[at + 1].id)}
         disabled={at === STOPS.length - 1}
-        aria-label="Next section"
+        aria-label={L("Next section", "القسم التالي")}
       >
         <FiArrowDown aria-hidden="true" />
       </button>

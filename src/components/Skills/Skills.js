@@ -16,6 +16,9 @@ import {
   CASE_STUDIES,
   SIDE_PROJECTS,
 } from "../../data/profile";
+import { L, arCount } from "../../i18n";
+
+const projectsWord = (n) => L(`${n} project${n > 1 ? "s" : ""}`, arCount(n, "مشروع واحد", "مشروعان", "مشاريع", "مشروعًا"));
 
 // stack labels on the projects → the skill names used in this section
 const ALIASES = {
@@ -61,15 +64,18 @@ function Skills() {
     <Container className="section-wrap">
       <SectionHeader
         index="04"
-        eyebrow="skills"
-        title="The tools I"
-        accent="work with every day."
-        lead="From React and Next.js to Magento 2 and GraphQL: the stack behind every product above."
+        eyebrow={L("skills", "المهارات")}
+        title={L("The tools I", "الأدوات التي")}
+        accent={L("work with every day.", "أعمل بها كل يوم.")}
+        lead={L(
+          "From React and Next.js to Magento 2 and GraphQL: the stack behind every product above.",
+          "من React و Next.js إلى Magento 2 و GraphQL: هذه هي التقنيات وراء كل منتج في الأعلى."
+        )}
       />
 
       {/* terminal readout: which shipped products used the skill in focus */}
       <div className={`skill-trace ${hit ? "is-live" : ""}`} aria-live="polite">
-        <span className="skill-trace-cmd">
+        <span className="skill-trace-cmd" lang="en" dir="ltr">
           <span className="chapter-prompt">$</span> grep -l{" "}
           <span className="skill-trace-q">"{picked || "skill"}"</span> ~/projects
         </span>
@@ -84,18 +90,24 @@ function Skills() {
               {hit.personal.length > 0 && (
                 <span className="skill-trace-more">
                   {hit.client.length > 0 ? "+ " : ""}
-                  {hit.personal.length} personal project{hit.personal.length > 1 ? "s" : ""}
+                  {L(
+                    `${hit.personal.length} personal project${hit.personal.length > 1 ? "s" : ""}`,
+                    arCount(hit.personal.length, "مشروع شخصي واحد", "مشروعان شخصيان", "مشاريع شخصية", "مشروعًا شخصيًا")
+                  )}
                 </span>
               )}
               {hit.client.length > 0 && (
                 <span className="skill-trace-count">
-                  {hit.client.length} of {CASE_STUDIES.length} client products
+                  {L(
+                    `${hit.client.length} of ${CASE_STUDIES.length} client products`,
+                    `${hit.client.length} من ${CASE_STUDIES.length} من منتجات العملاء`
+                  )}
                 </span>
               )}
             </>
           ) : (
             <span className="skill-trace-hint">
-              pick a skill with a number to see where it shipped
+              {L("pick a skill with a number to see where it shipped", "اختر مهارة عليها رقم لترى أين استُخدمت")}
             </span>
           )}
         </span>
@@ -125,7 +137,7 @@ function Skills() {
                     className={`chip chip--lg chip--used ${picked === it ? "is-picked" : ""}`}
                     key={it}
                     aria-pressed={picked === it}
-                    aria-label={`${it}, used in ${n} project${n > 1 ? "s" : ""}`}
+                    aria-label={L(`${it}, used in ${projectsWord(n)}`, `${it}، مستخدمة في ${projectsWord(n)}`)}
                     onPointerEnter={(e) => e.pointerType === "mouse" && setPicked(it)}
                     onFocus={() => setPicked(it)}
                     onClick={() => setPicked(it)}
@@ -148,7 +160,7 @@ function Skills() {
             <span className="skill-icon">
               <FiBookOpen />
             </span>
-            <h3>Education</h3>
+            <h3>{L("Education", "التعليم")}</h3>
           </div>
           <div className="edu">
             <div className="edu-top">
@@ -171,12 +183,14 @@ function Skills() {
             <span className="skill-icon">
               <FiAward />
             </span>
-            <h3>Certifications</h3>
+            <h3>{L("Certifications", "الشهادات")}</h3>
           </div>
           <ul className="cert-list">
             {CERTIFICATIONS.map((c) => (
               <li key={c.title}>
-                <span className="cert-name">{c.title}</span>
+                <span className="cert-name" lang="en" dir="ltr">
+                  {c.title}
+                </span>
                 <span className="cert-issuer">{c.issuer}</span>
               </li>
             ))}

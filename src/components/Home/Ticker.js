@@ -26,7 +26,7 @@ function Ticker() {
     </ul>
   );
   return (
-    <div className="ticker" aria-label="Production metrics">
+    <div className="ticker" aria-label="Production metrics" lang="en" dir="ltr">
       <div className="ticker-track">
         {row(false)}
         {row(true)}

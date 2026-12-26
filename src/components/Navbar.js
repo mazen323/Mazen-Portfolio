@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BsSunFill, BsMoonStarsFill } from "react-icons/bs";
-import { FiCommand, FiArrowUpRight, FiArrowRight, FiFileText } from "react-icons/fi";
+import { FiCommand, FiFileText } from "react-icons/fi";
+import { FiArrowUpRight, FiArrowRight } from "./ui/Dir";
 import { AiFillGithub } from "react-icons/ai";
 import { FaLinkedinIn } from "react-icons/fa";
 
@@ -9,6 +10,22 @@ import { NAV_LINKS, PROFILE } from "../data/profile";
 import cvThumb from "../Assets/cv-preview.webp";
 import { OPEN_PALETTE_EVENT } from "./CommandPalette";
 import Logo from "./Logo";
+import { L, RTL, switchLang } from "../i18n";
+
+/** The other language, named in its own script. */
+function LangSwitch({ section, block }) {
+  return (
+    <button
+      type="button"
+      className={`lang-switch ${block ? "lang-switch--block" : ""}`}
+      onClick={() => switchLang(section)}
+      aria-label={L("عرض الموقع بالعربية", "View this site in English")}
+      lang={RTL ? "en" : "ar"}
+    >
+      {block ? L("العربية", "English") : L("عربي", "EN")}
+    </button>
+  );
+}
 
 function scrollToSection(id) {
   const el = document.getElementById(id);
@@ -25,7 +42,9 @@ function ThemeSwitch({ theme, toggleTheme }) {
       aria-checked={theme === "light"}
       className={`theme-toggle ${theme === "light" ? "is-light" : ""}`}
       onClick={toggleTheme}
-      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={
+        theme === "dark" ? L("Switch to light mode", "التبديل إلى الوضع الفاتح") : L("Switch to dark mode", "التبديل إلى الوضع الداكن")
+      }
     >
       <span className="theme-toggle-icon theme-toggle-moon">
         <BsMoonStarsFill />
@@ -137,16 +156,16 @@ function NavBar() {
               e.preventDefault();
               go("home");
             }}
-            aria-label="Mazen Ahmed, back to top"
+            aria-label={L("Mazen Ahmed, back to top", "مازن أحمد، العودة إلى الأعلى")}
           >
             <Logo size={36} />
             <span className="brand-cap" aria-hidden="true">
               <strong>{PROFILE.name}</strong>
-              <span>Front-End Dev</span>
+              <span>{L("Front-End Dev", "مطوّر واجهات")}</span>
             </span>
           </a>
 
-          <nav className="nav-links" aria-label="Primary">
+          <nav className="nav-links" aria-label={L("Primary", "التنقل الرئيسي")}>
             <span
               className="nav-pill"
               aria-hidden="true"
@@ -177,13 +196,15 @@ function NavBar() {
             <button
               type="button"
               className="cmdk-trigger"
+              dir="ltr"
               onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
-              aria-label="Open command palette"
+              aria-label={L("Open command palette", "فتح لوحة الأوامر")}
             >
               <FiCommand className="cmdk-trigger-icon" />
               <kbd>{isMac ? "⌘" : "Ctrl"}</kbd>
               <kbd>K</kbd>
             </button>
+            <LangSwitch section={active} />
             <ThemeSwitch theme={theme} toggleTheme={toggleTheme} />
             <a
               href="#resume"
@@ -193,7 +214,7 @@ function NavBar() {
                 go("resume");
               }}
             >
-              <FiFileText /> <span>Résumé</span>
+              <FiFileText /> <span>{L("Résumé", "السيرة")}</span>
             </a>
             <button
               type="button"
@@ -202,7 +223,7 @@ function NavBar() {
               onClick={() => setMenuOpen((o) => !o)}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-label={menuOpen ? L("Close menu", "إغلاق القائمة") : L("Open menu", "فتح القائمة")}
             >
               <span />
               <span />
@@ -218,7 +239,7 @@ function NavBar() {
         aria-hidden={!menuOpen}
         inert={menuOpen ? undefined : ""}
       >
-        <nav aria-label="Mobile">
+        <nav aria-label={L("Mobile", "قائمة الموبايل")}>
           <ol className="mobile-links">
             {NAV_LINKS.map(({ id, label }, i) => (
               <li key={id} style={{ transitionDelay: menuOpen ? `${80 + i * 60}ms` : "0ms" }}>
@@ -244,11 +265,12 @@ function NavBar() {
               <img src={cvThumb} alt="" width="820" height="1160" />
             </span>
             <span className="cv-teaser-text">
-              <strong>View my résumé</strong>
-              <span>1 page · PDF · ATS-friendly</span>
+              <strong>{L("View my résumé", "اطّلع على سيرتي الذاتية")}</strong>
+              <span>{L("1 page · PDF · ATS-friendly", "صفحة واحدة · PDF · متوافقة مع ATS")}</span>
             </span>
             <FiArrowRight className="cv-teaser-arrow" aria-hidden="true" />
           </button>
+          <LangSwitch section={active} block />
           <div className="mobile-social">
             <a href={PROFILE.github} target="_blank" rel="noreferrer" aria-label="GitHub">
               <AiFillGithub />

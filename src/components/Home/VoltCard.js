@@ -1,25 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  FiActivity,
-  FiCornerDownRight,
-  FiArrowRight,
-  FiArrowUp,
-  FiArrowUpRight,
-  FiDownload,
-  FiLayers,
-  FiMail,
-  FiPackage,
-  FiRotateCcw,
-  FiUser,
-  FiZap,
-} from "react-icons/fi";
+import { FiActivity, FiArrowUp, FiDownload, FiLayers, FiMail, FiPackage, FiRotateCcw, FiUser, FiZap } from "react-icons/fi";
+import { FiCornerDownRight, FiArrowRight, FiArrowUpRight } from "../ui/Dir";
 import VoltBot from "../ui/VoltBot";
-import { CASE_STUDIES, PROFILE } from "../../data/profile";
+import { CASE_STUDIES, PROFILE, lhLabel } from "../../data/profile";
 import useLiveVitals, { VITAL_FORMAT } from "../../hooks/useLiveVitals";
-import { FIRST, PERF, STARTERS, respond, short } from "./voltBrain";
+import { FIRST, PERF, STARTERS, respond, short, tellMe } from "./voltBrain";
+import { L } from "../../i18n";
 
 const ICONS = { user: FiUser, package: FiPackage, zap: FiZap, layers: FiLayers, activity: FiActivity, mail: FiMail };
-const HELLO = `Hi, I'm Volt, ${FIRST}'s guide. Ask me anything about his work, his stack or his results.`;
+const HELLO = L(
+  `Hi, I'm Volt, ${FIRST}'s guide. Ask me anything about his work, his stack or his results.`,
+  `مرحبًا، أنا Volt، مرشدك للتعرّف على ${FIRST}. اسألني أي شيء عن عمله أو تقنياته أو نتائجه.`
+);
 
 function jump(id) {
   const el = document.getElementById(id);
@@ -46,7 +38,7 @@ function Proof({ proof, vitals, onAsk }) {
             <button
               type="button"
               key={id}
-              onClick={() => onAsk({ say: `Tell me about ${short(p.name)}`, to: { intent: "project", project: id } })}
+              onClick={() => onAsk({ say: tellMe(short(p.name)), to: { intent: "project", project: id } })}
             >
               <span>{String(i + 1).padStart(2, "0")}</span>
               {short(p.name)}
@@ -63,7 +55,7 @@ function Proof({ proof, vitals, onAsk }) {
         <span className="volt-case-kind">{p.category}</span>
         {type === "scores" && (
           <div className="volt-scores">
-            {[...p.lighthouse.map((m) => [m.label, m.score]), ...(p.vitals || []).map((v) => [v.label, v.value])].map(([k, v]) => (
+            {[...p.lighthouse.map((m) => [lhLabel(m.label), m.score]), ...(p.vitals || []).map((v) => [v.label, v.value])].map(([k, v]) => (
               <div key={k}>
                 <strong>{v}</strong>
                 <span>{k}</span>
@@ -73,7 +65,7 @@ function Proof({ proof, vitals, onAsk }) {
         )}
         <div className="volt-links">
           <button type="button" onClick={() => jump(`case-${p.id}`)}>
-            Case study <FiArrowRight aria-hidden="true" />
+            {L("Case study", "دراسة الحالة")} <FiArrowRight aria-hidden="true" />
           </button>
           <a href={p.url} target="_blank" rel="noopener noreferrer">
             {p.domain} <FiArrowUpRight aria-hidden="true" />
@@ -131,6 +123,7 @@ function Proof({ proof, vitals, onAsk }) {
               key={l.label}
               href={l.href}
               className={l.primary ? "is-primary" : ""}
+              dir={l.ltr ? "ltr" : undefined}
               download={l.download}
               {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             >
@@ -145,9 +138,9 @@ function Proof({ proof, vitals, onAsk }) {
       <div className="volt-links">
         <a
           className="is-primary"
-          href={`mailto:${PROFILE.email}?subject=${encodeURIComponent("A question from your portfolio")}&body=${encodeURIComponent(proof.said || "")}`}
+          href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(L("A question from your portfolio", "سؤال من موقعك"))}&body=${encodeURIComponent(proof.said || "")}`}
         >
-          <FiMail aria-hidden="true" /> Send it to {FIRST}
+          <FiMail aria-hidden="true" /> {L(`Send it to ${FIRST}`, `أرسله إلى ${FIRST}`)}
         </a>
       </div>
     );
@@ -157,7 +150,7 @@ function Proof({ proof, vitals, onAsk }) {
         {PROFILE.email}
       </a>
       <button type="button" onClick={() => jump("resume")}>
-        See the résumé <FiArrowRight aria-hidden="true" />
+        {L("See the résumé", "عرض السيرة الذاتية")} <FiArrowRight aria-hidden="true" />
       </button>
     </div>
   );
@@ -260,15 +253,15 @@ function VoltCard() {
         <span className="volt-id">
           <strong>Volt</strong>
           <span>
-            <span className="volt-on" aria-hidden="true" /> {done ? `Online · ${FIRST}'s portfolio guide` : "Typing…"}
+            <span className="volt-on" aria-hidden="true" /> {done ? L(`Online · ${FIRST}'s portfolio guide`, `متصل · مرشد موقع ${FIRST}`) : L("Typing…", "يكتب…")}
           </span>
         </span>
-        <button type="button" className="volt-reset" onClick={reset} disabled={!started} aria-label="Start a new chat">
+        <button type="button" className="volt-reset" onClick={reset} disabled={!started} aria-label={L("Start a new chat", "بدء محادثة جديدة")}>
           <FiRotateCcw aria-hidden="true" />
         </button>
       </div>
 
-      <div className="volt-thread" ref={threadRef} role="log" aria-label="Chat with Volt" tabIndex={0}>
+      <div className="volt-thread" ref={threadRef} role="log" aria-label={L("Chat with Volt", "محادثة مع Volt")} tabIndex={0}>
         {/* Volt opens the conversation, then offers a few places to start */}
         <div className="volt-row">
           <span className="volt-ava" aria-hidden="true">
@@ -280,8 +273,8 @@ function VoltCard() {
         </div>
         {!started && (
           <div className="volt-start">
-            <span className="volt-label">Try asking about</span>
-            <div className="volt-tiles" role="group" aria-label="Suggested questions">
+            <span className="volt-label">{L("Try asking about", "جرّب أن تسأل عن")}</span>
+            <div className="volt-tiles" role="group" aria-label={L("Suggested questions", "أسئلة مقترحة")}>
               {STARTERS.map((s) => {
                 const Icon = ICONS[s.icon];
                 return (
@@ -344,7 +337,7 @@ function VoltCard() {
       <div className="volt-ask">
         {/* where this answer can lead: the suggestions change with the conversation */}
         {started && done && follow.length > 0 && (
-          <div className="volt-ask-row" role="group" aria-label="Suggested follow-ups" key={last.id}>
+          <div className="volt-ask-row" role="group" aria-label={L("Suggested follow-ups", "أسئلة متابعة مقترحة")} key={last.id}>
             {follow.map((f) => (
               <button key={f.label} type="button" className="volt-chip" onClick={() => ask(f)} aria-label={f.say}>
                 <FiCornerDownRight aria-hidden="true" />
@@ -355,7 +348,7 @@ function VoltCard() {
         )}
         <form className="volt-form" onSubmit={send}>
           <label className="volt-sr" htmlFor="volt-input">
-            Ask Volt about {FIRST}
+            {L(`Ask Volt about ${FIRST}`, `اسأل Volt عن ${FIRST}`)}
           </label>
           <input
             id="volt-input"
@@ -363,12 +356,12 @@ function VoltCard() {
             dir="auto"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder={started ? "Ask a follow-up…" : `Ask anything about ${FIRST}…`}
+            placeholder={started ? L("Ask a follow-up…", "اسأل سؤالًا آخر…") : L(`Ask anything about ${FIRST}…`, `اسأل أي شيء عن ${FIRST}…`)}
             autoComplete="off"
             maxLength={160}
             enterKeyHint="send"
           />
-          <button type="submit" className="volt-send" disabled={!draft.trim()} aria-label="Send">
+          <button type="submit" className="volt-send" disabled={!draft.trim()} aria-label={L("Send", "إرسال")}>
             <FiArrowUp aria-hidden="true" />
           </button>
         </form>

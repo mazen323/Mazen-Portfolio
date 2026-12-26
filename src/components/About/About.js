@@ -4,6 +4,7 @@ import { FiGithub, FiLayout, FiLinkedin, FiShoppingBag, FiZap } from "react-icon
 import myImg from "../../Assets/mazen-portrait.webp";
 import SectionHeader from "../ui/SectionHeader";
 import useCairoTime, { tenureSince } from "../../hooks/useCairoTime";
+import { L } from "../../i18n";
 import { PROFILE, PILLARS, LANGUAGES, JOB } from "../../data/profile";
 
 const PILLAR_ICONS = {
@@ -21,7 +22,7 @@ function About() {
         {/* portrait */}
         <figure className="bento-tile bento-photo reveal">
           <div className="portrait">
-            <img src={myImg} alt={`Portrait of ${PROFILE.name}`} width="1000" height="1000" loading="lazy" decoding="async" />
+            <img src={myImg} alt={L(`Portrait of ${PROFILE.name}`, `صورة ${PROFILE.name}`)} width="1000" height="1000" loading="lazy" decoding="async" />
             {/* viewfinder corners: the same drafting marks the section breaks use */}
             <span className="portrait-tick portrait-tick--tl" aria-hidden="true" />
             <span className="portrait-tick portrait-tick--tr" aria-hidden="true" />
@@ -29,7 +30,7 @@ function About() {
             <span className="portrait-tick portrait-tick--br" aria-hidden="true" />
             <span className="portrait-chip">
               <i aria-hidden="true" />
-              Cairo · <time>{time}</time>
+              {L("Cairo", "القاهرة")} · <time>{time}</time>
             </span>
           </div>
           <figcaption className="portrait-plate">
@@ -38,10 +39,10 @@ function About() {
               <span>{PROFILE.role}</span>
             </span>
             <span className="portrait-links">
-              <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">
+              <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" aria-label={L("GitHub (opens in a new tab)", "GitHub (يفتح في تبويب جديد)")}>
                 <FiGithub aria-hidden="true" />
               </a>
-              <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">
+              <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" aria-label={L("LinkedIn (opens in a new tab)", "LinkedIn (يفتح في تبويب جديد)")}>
                 <FiLinkedin aria-hidden="true" />
               </a>
             </span>
@@ -52,9 +53,9 @@ function About() {
         <div className="bento-tile bento-bio reveal">
           <SectionHeader
             index="01"
-            eyebrow="about me"
-            title="A front-end developer who obsesses over"
-            accent="speed & detail."
+            eyebrow={L("about me", "نبذة عني")}
+            title={L("A front-end developer who obsesses over", "مطوّر واجهات أمامية شغوف")}
+            accent={L("speed & detail.", "بالسرعة والتفاصيل.")}
           />
           <p className="about-text">{PROFILE.summary}</p>
           <p className="about-text">{PROFILE.summary2}</p>
@@ -62,7 +63,7 @@ function About() {
 
         {/* live facts */}
         <div className="bento-tile bento-fact reveal">
-          <span className="bento-label">Now</span>
+          <span className="bento-label">{L("Now", "حاليًا")}</span>
           <strong className="bento-big">{PROFILE.company}</strong>
           <span className="bento-small">{JOB.title}</span>
           <span className="bento-chip">{tenureSince("2024-05")}</span>
@@ -70,15 +71,15 @@ function About() {
         </div>
 
         <div className="bento-tile bento-fact reveal">
-          <span className="bento-label">Based in</span>
-          <strong className="bento-big">Cairo</strong>
+          <span className="bento-label">{L("Based in", "المقر")}</span>
+          <strong className="bento-big">{L("Cairo", "القاهرة")}</strong>
           <span className="bento-small">
-            Egypt · <time>{time}</time> local
+            {L("Egypt", "مصر")} · <time>{time}</time> {L("local", "بالتوقيت المحلي")}
           </span>
         </div>
 
         <div className="bento-tile bento-fact bento-fact--langs reveal">
-          <span className="bento-label">Speaks</span>
+          <span className="bento-label">{L("Speaks", "اللغات")}</span>
           <ul className="bento-langs">
             {LANGUAGES.map((l) => (
               <li key={l.name}>

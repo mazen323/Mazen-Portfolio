@@ -18,8 +18,11 @@ import Tagline from "./components/ui/Tagline";
 import { BrowserRouter as Router } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "./style.css";
-import "./sections.css";
+// generated from style.css and sections.css (npm run rtl): same rules plus RTL mirrors
+import "./style.bidi.css";
+import "./sections.bidi.css";
+import "./arabic.css";
+import { L, takeJump } from "./i18n";
 
 // three.js is most of the bundle: load the background scene in its own chunk
 // so the text and layout paint first
@@ -52,6 +55,14 @@ function App() {
 
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
+  }, [load]);
+
+  // after a language switch, land on the section the visitor was reading
+  useEffect(() => {
+    if (load) return;
+    const id = takeJump();
+    const el = id && id !== "home" && document.getElementById(id);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 80, behavior: "instant" });
   }, [load]);
 
   // Spotlight glow: cards with .spotlight track the pointer via CSS vars.
@@ -117,43 +128,43 @@ function App() {
       </Suspense>
       <CommandPalette />
       <a href="#main" className="skip-link">
-        Skip to content
+        {L("Skip to content", "تخطَّ إلى المحتوى")}
       </a>
       <div className="App" id={load ? "no-scroll" : "scroll"}>
         <Navbar />
         <ScrollToTop />
 
         <main id="main">
-          <section id="home" aria-label="Intro">
+          <section id="home" aria-label={L("Intro", "البداية")}>
             <Home />
           </section>
           <ChapterBreak n={1} total={7} figure="about" command="whoami" output="mazen-ahmed · front-end developer · cairo" />
-          <section id="about" className="page-section" aria-label="About">
+          <section id="about" className="page-section" aria-label={L("About", "نبذة")}>
             <About />
           </section>
           <Tagline />
           <ChapterBreak n={2} total={7} figure="library" command="ls ~/library" output="6 products · 4 volumes about me" />
-          <section id="library" className="page-section" aria-label="Library">
+          <section id="library" className="page-section" aria-label={L("Library", "المكتبة")}>
             <Library />
           </section>
           <ChapterBreak n={3} total={7} figure="experience" command="git log --graph" output="may 2024 → present · 6 products shipped" />
-          <section id="experience" className="page-section" aria-label="Experience">
+          <section id="experience" className="page-section" aria-label={L("Experience", "الخبرة")}>
             <Experience />
           </section>
           <ChapterBreak n={4} total={7} figure="projects" command="ls ~/projects" output="6 client products · 6 personal projects" />
-          <section id="projects" className="page-section" aria-label="Selected work">
+          <section id="projects" className="page-section" aria-label={L("Selected work", "أعمال مختارة")}>
             <Projects />
           </section>
           <ChapterBreak n={5} total={7} figure="skills" command="npm ls --depth=0" output="react · next · magento2 · graphql · typescript" />
-          <section id="skills" className="page-section" aria-label="Skills">
+          <section id="skills" className="page-section" aria-label={L("Skills", "المهارات")}>
             <Skills />
           </section>
           <ChapterBreak n={6} total={7} figure="resume" command="open resume.pdf" output="1 page · pdf · ats-friendly" />
-          <section id="resume" className="page-section" aria-label="Resume">
+          <section id="resume" className="page-section" aria-label={L("Resume", "السيرة الذاتية")}>
             <Resume />
           </section>
           <ChapterBreak n={7} total={7} figure="contact" command="mail mazen" output="→ mazen.ahmed.dev@gmail.com" />
-          <section id="contact" className="page-section" aria-label="Contact">
+          <section id="contact" className="page-section" aria-label={L("Contact", "تواصل")}>
             <Contact />
           </section>
         </main>

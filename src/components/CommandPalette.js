@@ -1,17 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  FiSearch,
-  FiArrowRight,
-  FiDownload,
-  FiCopy,
-  FiGithub,
-  FiLinkedin,
-  FiMoon,
-  FiMail,
-} from "react-icons/fi";
+import { FiSearch, FiDownload, FiCopy, FiGithub, FiLinkedin, FiMoon, FiMail, FiGlobe } from "react-icons/fi";
+import { FiArrowRight } from "./ui/Dir";
 import { useTheme } from "../context/ThemeContext";
 import { NAV_LINKS, PROFILE, CV_FILE } from "../data/profile";
 import { copyText } from "./Contact/Contact";
+import { L, switchLang } from "../i18n";
+
+const G = {
+  nav: L("Navigate", "تنقّل"),
+  act: L("Actions", "إجراءات"),
+  links: L("Links", "روابط"),
+};
 
 export const OPEN_PALETTE_EVENT = "open-command-palette";
 
@@ -33,44 +32,50 @@ function CommandPalette() {
 
   const commands = useMemo(
     () => [
-      { group: "Navigate", label: "Home", icon: <FiArrowRight />, run: () => scrollToId("home") },
+      { group: G.nav, label: L("Home", "الرئيسية"), icon: <FiArrowRight />, run: () => scrollToId("home") },
       ...NAV_LINKS.map((l) => ({
-        group: "Navigate",
+        group: G.nav,
         label: l.label,
         icon: <FiArrowRight />,
         run: () => scrollToId(l.id),
       })),
       {
-        group: "Actions",
-        label: "Download CV",
+        group: G.act,
+        label: L("Download CV", "تنزيل السيرة الذاتية"),
         icon: <FiDownload />,
         run: () => window.open(CV_FILE, "_blank", "noopener"),
       },
       {
-        group: "Actions",
-        label: "Copy email address",
+        group: G.act,
+        label: L("Copy email address", "نسخ البريد الإلكتروني"),
         icon: <FiCopy />,
         run: async () => {
-          if (await copyText(PROFILE.email)) setToast("Email copied to clipboard");
+          if (await copyText(PROFILE.email)) setToast(L("Email copied to clipboard", "تم نسخ البريد الإلكتروني"));
         },
       },
       {
-        group: "Actions",
-        label: "Send an email",
+        group: G.act,
+        label: L("Send an email", "إرسال بريد إلكتروني"),
         icon: <FiMail />,
         run: () => {
           window.location.href = `mailto:${PROFILE.email}`;
         },
       },
-      { group: "Actions", label: "Toggle light / dark theme", icon: <FiMoon />, run: toggleTheme },
+      { group: G.act, label: L("Toggle light / dark theme", "تبديل الوضع الفاتح / الداكن"), icon: <FiMoon />, run: toggleTheme },
       {
-        group: "Links",
+        group: G.act,
+        label: L("Arabic version · النسخة العربية", "English version · النسخة الإنجليزية"),
+        icon: <FiGlobe />,
+        run: () => switchLang(),
+      },
+      {
+        group: G.links,
         label: "GitHub · mazen323",
         icon: <FiGithub />,
         run: () => window.open(PROFILE.github, "_blank", "noopener"),
       },
       {
-        group: "Links",
+        group: G.links,
         label: "LinkedIn",
         icon: <FiLinkedin />,
         run: () => window.open(PROFILE.linkedin, "_blank", "noopener"),
@@ -155,7 +160,7 @@ function CommandPalette() {
             className="cmdk"
             role="dialog"
             aria-modal="true"
-            aria-label="Command palette"
+            aria-label={L("Command palette", "لوحة الأوامر")}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="cmdk-input">
@@ -165,8 +170,8 @@ function CommandPalette() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onInputKey}
-                placeholder="Type a command or search…"
-                aria-label="Search commands"
+                placeholder={L("Type a command or search…", "اكتب أمرًا أو ابحث…")}
+                aria-label={L("Search commands", "البحث في الأوامر")}
                 role="combobox"
                 aria-expanded="true"
                 aria-controls="cmdk-list"
@@ -175,7 +180,7 @@ function CommandPalette() {
               <kbd>esc</kbd>
             </div>
             <ul className="cmdk-list" id="cmdk-list" role="listbox">
-              {filtered.length === 0 && <li className="cmdk-empty">No results for “{query}”</li>}
+              {filtered.length === 0 && <li className="cmdk-empty">{L("No results for", "لا توجد نتائج لـ")} “{query}”</li>}
               {filtered.map((c, i) => {
                 const header = c.group !== lastGroup ? c.group : null;
                 lastGroup = c.group;
@@ -200,10 +205,10 @@ function CommandPalette() {
             <div className="cmdk-foot">
               <span>
                 <kbd>↑</kbd>
-                <kbd>↓</kbd> navigate
+                <kbd>↓</kbd> {L("navigate", "تنقّل")}
               </span>
               <span>
-                <kbd>↵</kbd> select
+                <kbd>↵</kbd> {L("select", "اختيار")}
               </span>
             </div>
           </div>

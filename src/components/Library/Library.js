@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Container } from "react-bootstrap";
-import { FiArrowDown, FiArrowLeft, FiArrowRight, FiArrowUpRight, FiDownload } from "react-icons/fi";
+import { FiArrowDown, FiDownload } from "react-icons/fi";
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight } from "../ui/Dir";
 import SectionHeader from "../ui/SectionHeader";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import cvPreview from "../../Assets/cv-preview.webp";
@@ -14,7 +15,9 @@ import {
   LANGUAGES,
   CV_FILE,
   CV_FILE_NAME,
+  lhLabel,
 } from "../../data/profile";
+import { L, RTL, arCount } from "../../i18n";
 
 // spine sizes and colours repeat in this order so the shelf looks hand-filled
 const HEIGHTS = [276, 244, 264, 232, 272, 252, 260, 236, 268, 248];
@@ -32,10 +35,10 @@ const VOLUMES = [
     name: p.name,
     project: p,
   })),
-  { kind: "bio", id: "bio", spine: "The author", name: "About the author", mark: "MA" },
-  { kind: "education", id: "education", spine: "Education", mark: "B.Sc." },
-  { kind: "certs", id: "certs", spine: "Certifications", mark: String(CERTIFICATIONS.length).padStart(2, "0") },
-  { kind: "cv", id: "cv", spine: "Résumé", mark: "CV" },
+  { kind: "bio", id: "bio", spine: L("The author", "المؤلف"), name: L("About the author", "عن المؤلف"), mark: "MA" },
+  { kind: "education", id: "education", spine: L("Education", "التعليم"), mark: "B.Sc." },
+  { kind: "certs", id: "certs", spine: L("Certifications", "الشهادات"), mark: String(CERTIFICATIONS.length).padStart(2, "0") },
+  { kind: "cv", id: "cv", spine: L("Résumé", "السيرة الذاتية"), mark: "CV" },
 ];
 const SHIPPED = CASE_STUDIES.length;
 
@@ -51,7 +54,9 @@ function jumpTo(id) {
 function CardTop({ call, label }) {
   return (
     <div className="lib-card-top">
-      <span>{call}</span>
+      <span lang="en" dir="ltr">
+        {call}
+      </span>
       <span>{label}</span>
     </div>
   );
@@ -65,7 +70,7 @@ function pagesFor(volume, index) {
     const p = volume.project;
     return [
       <div className="lib-shot">
-        <img src={p.image} alt={`${p.name} home page`} loading="lazy" />
+        <img src={p.image} alt={L(`${p.name} home page`, `الصفحة الرئيسية لموقع ${p.name}`)} loading="lazy" />
         <span className="lib-caption">{p.domain}</span>
       </div>,
       <>
@@ -74,13 +79,13 @@ function pagesFor(volume, index) {
         <p className="lib-text">{p.summary}</p>
         <dl className="lib-fields">
           <div>
-            <dt>Built with</dt>
+            <dt>{L("Built with", "التقنيات")}</dt>
             <dd>{p.stack.join(" · ")}</dd>
           </div>
         </dl>
         <div className="lib-actions">
           <button type="button" className="lib-btn lib-btn--main" onClick={() => jumpTo(`case-${p.id}`)}>
-            Read the case study <FiArrowDown aria-hidden="true" />
+            {L("Read the case study", "اقرأ دراسة الحالة")} <FiArrowDown aria-hidden="true" />
           </button>
           <a className="lib-btn" href={p.url} target="_blank" rel="noopener noreferrer">
             {p.domain} <FiArrowUpRight aria-hidden="true" />
@@ -88,7 +93,7 @@ function pagesFor(volume, index) {
         </div>
       </>,
       <>
-        <CardTop call={call} label="What I did" />
+        <CardTop call={call} label={L("What I did", "ما قمت به")} />
         <ol className="lib-list">
           {p.points.map((pt, i) => (
             <li key={pt}>
@@ -99,11 +104,11 @@ function pagesFor(volume, index) {
         </ol>
       </>,
       <>
-        <CardTop call={call} label="Mobile Lighthouse" />
+        <CardTop call={call} label={L("Mobile Lighthouse", "Lighthouse على الموبايل")} />
         <ul className="lib-bars">
           {p.lighthouse.map((m, i) => (
             <li key={m.label} className={`lib-bar lib-bar--${tone(m.score)}`} style={{ "--v": m.score / 100, "--i": i }}>
-              <span className="lib-bar-label">{m.label}</span>
+              <span className="lib-bar-label">{lhLabel(m.label)}</span>
               <span className="lib-bar-track">
                 <span className="lib-bar-fill" />
               </span>
@@ -134,12 +139,12 @@ function pagesFor(volume, index) {
         <span className="lib-cover-foot">{PROFILE.location}</span>
       </div>,
       <>
-        <CardTop call={call} label="About the author" />
+        <CardTop call={call} label={L("About the author", "عن المؤلف")} />
         <p className="lib-text">{PROFILE.summary}</p>
         <p className="lib-text">{PROFILE.summary2}</p>
       </>,
       <>
-        <CardTop call={call} label="What I bring" />
+        <CardTop call={call} label={L("What I bring", "ما أقدّمه")} />
         <ol className="lib-list">
           {PILLARS.map((pl, i) => (
             <li key={pl.key}>
@@ -153,30 +158,30 @@ function pagesFor(volume, index) {
         </ol>
       </>,
       <>
-        <CardTop call={call} label="Right now" />
+        <CardTop call={call} label={L("Right now", "حاليًا")} />
         <dl className="lib-fields">
           <div>
-            <dt>Role</dt>
+            <dt>{L("Role", "الدور")}</dt>
             <dd>
               {JOB.title}, {JOB.company}
             </dd>
           </div>
           <div>
-            <dt>Since</dt>
+            <dt>{L("Since", "منذ")}</dt>
             <dd>{JOB.period}</dd>
           </div>
           <div>
-            <dt>Based in</dt>
+            <dt>{L("Based in", "المقر")}</dt>
             <dd>{JOB.location}</dd>
           </div>
           <div>
-            <dt>Speaks</dt>
+            <dt>{L("Speaks", "اللغات")}</dt>
             <dd>{LANGUAGES.map((l) => `${l.name} (${l.level})`).join(" · ")}</dd>
           </div>
         </dl>
         <div className="lib-actions">
           <button type="button" className="lib-btn lib-btn--main" onClick={() => jumpTo("experience")}>
-            See the experience <FiArrowDown aria-hidden="true" />
+            {L("See the experience", "شاهد الخبرة")} <FiArrowDown aria-hidden="true" />
           </button>
         </div>
       </>,
@@ -187,20 +192,20 @@ function pagesFor(volume, index) {
     return [
       <div className="lib-cover">
         <span className="lib-cover-kicker">{EDUCATION.period}</span>
-        <strong className="lib-cover-title">B.Sc.</strong>
-        <span className="lib-cover-foot">Computer Science</span>
+        <strong className="lib-cover-title">{L("B.Sc.", "بكالوريوس")}</strong>
+        <span className="lib-cover-foot">{L("Computer Science", "علوم الحاسب")}</span>
       </div>,
       <>
-        <CardTop call={call} label="Education" />
+        <CardTop call={call} label={L("Education", "التعليم")} />
         <h3 className="lib-title">{EDUCATION.degree}</h3>
         <p className="lib-text">{EDUCATION.school}</p>
         <dl className="lib-fields">
           <div>
-            <dt>Years</dt>
+            <dt>{L("Years", "السنوات")}</dt>
             <dd>{EDUCATION.period}</dd>
           </div>
           <div>
-            <dt>Result</dt>
+            <dt>{L("Result", "النتيجة")}</dt>
             <dd>{EDUCATION.details.join(" · ")}</dd>
           </div>
         </dl>
@@ -211,18 +216,20 @@ function pagesFor(volume, index) {
   if (volume.kind === "certs") {
     return [
       <div className="lib-cover">
-        <span className="lib-cover-kicker">Courses and exams</span>
+        <span className="lib-cover-kicker">{L("Courses and exams", "دورات واختبارات")}</span>
         <strong className="lib-cover-title">{pad(CERTIFICATIONS.length)}</strong>
-        <span className="lib-cover-foot">certificates</span>
+        <span className="lib-cover-foot">{L("certificates", "شهادات")}</span>
       </div>,
       <>
-        <CardTop call={call} label="Certifications" />
+        <CardTop call={call} label={L("Certifications", "الشهادات")} />
         <ol className="lib-list">
           {CERTIFICATIONS.map((c, i) => (
             <li key={c.title}>
               <span className="lib-list-n">{pad(i + 1)}</span>
               <span>
-                <strong>{c.title}</strong>
+                <strong lang="en" dir="ltr">
+                  {c.title}
+                </strong>
                 <em>{c.issuer}</em>
               </span>
             </li>
@@ -234,30 +241,33 @@ function pagesFor(volume, index) {
 
   return [
     <div className="lib-shot lib-shot--paper">
-      <img src={cvPreview} alt="Preview of the one page résumé" loading="lazy" />
+      <img src={cvPreview} alt={L("Preview of the one page résumé", "معاينة السيرة الذاتية ذات الصفحة الواحدة")} loading="lazy" />
     </div>,
     <>
-      <CardTop call={call} label="Résumé" />
-      <h3 className="lib-title">The whole shelf on one page</h3>
+      <CardTop call={call} label={L("Résumé", "السيرة الذاتية")} />
+      <h3 className="lib-title">{L("The whole shelf on one page", "الرف كله في صفحة واحدة")}</h3>
       <p className="lib-text">
-        Experience, skills, education and certifications, laid out for a recruiter and for an ATS parser.
+        {L(
+          "Experience, skills, education and certifications, laid out for a recruiter and for an ATS parser.",
+          "الخبرة والمهارات والتعليم والشهادات، مرتّبة لتناسب مسؤول التوظيف وأنظمة ATS. الملف مكتوب بالإنجليزية."
+        )}
       </p>
       <dl className="lib-fields">
         <div>
-          <dt>File</dt>
-          <dd>{CV_FILE_NAME}</dd>
+          <dt>{L("File", "الملف")}</dt>
+          <dd dir="ltr">{CV_FILE_NAME}</dd>
         </div>
         <div>
-          <dt>Format</dt>
-          <dd>1 page · PDF</dd>
+          <dt>{L("Format", "الصيغة")}</dt>
+          <dd>{L("1 page · PDF", "صفحة واحدة · PDF")}</dd>
         </div>
       </dl>
       <div className="lib-actions">
         <a className="lib-btn lib-btn--main" href={CV_FILE} download={CV_FILE_NAME}>
-          Download the PDF <FiDownload aria-hidden="true" />
+          {L("Download the PDF", "تنزيل PDF")} <FiDownload aria-hidden="true" />
         </a>
         <button type="button" className="lib-btn" onClick={() => jumpTo("resume")}>
-          Preview it <FiArrowDown aria-hidden="true" />
+          {L("Preview it", "معاينة")} <FiArrowDown aria-hidden="true" />
         </button>
       </div>
     </>,
@@ -267,18 +277,21 @@ function pagesFor(volume, index) {
 function Pager({ at, total, onPrev, onNext, unit }) {
   return (
     <div className="lib-pager">
-      <button type="button" className="lib-pager-btn" onClick={onPrev} disabled={at === 0} aria-label={`Previous ${unit}`}>
+      <button type="button" className="lib-pager-btn" onClick={onPrev} disabled={at === 0} aria-label={L(`Previous ${unit}`, "السابق")}>
         <FiArrowLeft aria-hidden="true" />
       </button>
       <span className="lib-pager-n" aria-live="polite">
-        {unit} {at + 1} / {total}
+        {unit}{" "}
+        <bdi dir="ltr">
+          {at + 1} / {total}
+        </bdi>
       </span>
       <button
         type="button"
         className="lib-pager-btn"
         onClick={onNext}
         disabled={at === total - 1}
-        aria-label={`Next ${unit}`}
+        aria-label={L(`Next ${unit}`, "التالي")}
       >
         <FiArrowRight aria-hidden="true" />
       </button>
@@ -339,7 +352,7 @@ function FlipBook({ pages, title }) {
         <Pager
           at={at}
           total={spreads}
-          unit="spread"
+          unit={L("spread", "جزء")}
           onPrev={() => setAt((a) => Math.max(0, a - 1))}
           onNext={() => setAt((a) => Math.min(spreads - 1, a + 1))}
         />
@@ -360,7 +373,8 @@ function SwipeBook({ pages, title }) {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        setAt(Math.round(el.scrollLeft / el.clientWidth));
+        // in a right-to-left scroller scrollLeft counts down from 0
+        setAt(Math.round(Math.abs(el.scrollLeft) / el.clientWidth));
       });
     };
     el.addEventListener("scroll", onScroll, { passive: true });
@@ -372,7 +386,7 @@ function SwipeBook({ pages, title }) {
 
   const go = (i) => {
     const el = ref.current;
-    el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
+    el.scrollTo({ left: (RTL ? -1 : 1) * i * el.clientWidth, behavior: "smooth" });
   };
 
   return (
@@ -388,7 +402,7 @@ function SwipeBook({ pages, title }) {
           ))}
         </div>
       </div>
-      <Pager at={at} total={pages.length} unit="page" onPrev={() => go(at - 1)} onNext={() => go(at + 1)} />
+      <Pager at={at} total={pages.length} unit={L("page", "صفحة")} onPrev={() => go(at - 1)} onNext={() => go(at + 1)} />
     </>
   );
 }
@@ -406,7 +420,9 @@ function Library() {
     const at = spines.indexOf(document.activeElement);
     if (at < 0) return;
     e.preventDefault();
-    const next = spines[(at + (e.key === "ArrowRight" ? 1 : -1) + spines.length) % spines.length];
+    // the shelf runs right to left in Arabic, so the arrows swap
+    const forward = RTL ? "ArrowLeft" : "ArrowRight";
+    const next = spines[(at + (e.key === forward ? 1 : -1) + spines.length) % spines.length];
     next.focus();
     next.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
@@ -415,20 +431,23 @@ function Library() {
     <Container className="section-wrap">
       <SectionHeader
         index="00"
-        eyebrow="the library"
-        title="Everything I shipped,"
-        accent="on one shelf."
-        lead={`Pull a volume to open it, then turn its pages. ${SHIPPED} client products first, then ${VOLUMES.length - SHIPPED} volumes about me.`}
+        eyebrow={L("the library", "المكتبة")}
+        title={L("Everything I shipped,", "كل ما سلّمته،")}
+        accent={L("on one shelf.", "على رف واحد.")}
+        lead={L(
+          `Pull a volume to open it, then turn its pages. ${SHIPPED} client products first, then ${VOLUMES.length - SHIPPED} volumes about me.`,
+          `اسحب كتابًا لتفتحه، ثم قلّب صفحاته. في البداية ${arCount(SHIPPED, "منتج واحد", "منتجان", "منتجات", "منتجًا")} للعملاء، ثم ${arCount(VOLUMES.length - SHIPPED, "كتاب واحد", "كتابان", "كتب", "كتابًا")} عني.`
+        )}
       />
 
       <div className="lib reveal">
         <div className="lib-shelf-scroll">
-          <div className="lib-shelf" role="group" aria-label="Volumes" onKeyDown={onKeyDown}>
+          <div className="lib-shelf" role="group" aria-label={L("Volumes", "الكتب")} onKeyDown={onKeyDown}>
             {VOLUMES.map((v, i) => (
               <React.Fragment key={v.id}>
                 {i === SHIPPED && (
                   <span className="lib-bookend" aria-hidden="true">
-                    about me
+                    {L("about me", "عني")}
                   </span>
                 )}
                 <button
@@ -437,7 +456,7 @@ function Library() {
                   style={{ "--h": `${HEIGHTS[i % HEIGHTS.length]}px`, "--w": `${WIDTHS[i % WIDTHS.length]}px` }}
                   aria-pressed={open === i}
                   aria-controls="lib-book"
-                  aria-label={`Open volume ${i + 1}: ${v.name || v.spine}`}
+                  aria-label={L(`Open volume ${i + 1}: ${v.name || v.spine}`, `افتح الكتاب ${i + 1}: ${v.name || v.spine}`)}
                   onClick={() => setOpen(i)}
                 >
                   {/* the pulled volume rises straight up, so it never covers its neighbours */}

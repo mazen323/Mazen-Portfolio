@@ -1,10 +1,18 @@
 import React, { useEffect, useRef } from "react";
+import { L } from "../../i18n";
 
-const LINES = [
-  { text: "I take a storefront from the first component" },
-  { text: "to production, then I measure the launch" },
-  { text: "so the numbers do the talking", accent: 2 },
-];
+const LINES = L(
+  [
+    { text: "I take a storefront from the first component" },
+    { text: "to production, then I measure the launch" },
+    { text: "so the numbers do the talking", accent: 2 },
+  ],
+  [
+    { text: "أبني المتجر من أول مكوّن" },
+    { text: "حتى بيئة الإنتاج، ثم أقيس نتائج الإطلاق" },
+    { text: "لتتحدث الأرقام عن نفسها", accent: 2 },
+  ]
+);
 
 /**
  * One large statement between sections. Every word starts muted and switches
@@ -58,7 +66,7 @@ function Tagline() {
 
   let n = 0;
   return (
-    <section className="tagline" aria-label="How I work">
+    <section className="tagline" aria-label={L("How I work", "طريقتي في العمل")}>
       <p className="tagline-text container" ref={ref}>
         {LINES.map((line, li) => {
           const parts = line.text.split(" ");

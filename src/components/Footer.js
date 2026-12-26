@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Container } from "react-bootstrap";
-import { FiArrowUp, FiArrowUpRight, FiDownload } from "react-icons/fi";
+import { FiArrowUp, FiDownload } from "react-icons/fi";
+import { FiArrowUpRight } from "./ui/Dir";
 import { CV_FILE, CV_FILE_NAME, NAV_LINKS, PROFILE } from "../data/profile";
 import useCairoTime from "../hooks/useCairoTime";
 import Logo from "./Logo";
 import VoltBot from "./ui/VoltBot";
+import { L } from "../i18n";
 
 // the library sits between About and Experience on the page, so it does here too
-const LINKS = [NAV_LINKS[0], { id: "library", label: "Library" }, ...NAV_LINKS.slice(1)];
+const LINKS = [NAV_LINKS[0], { id: "library", label: L("Library", "المكتبة") }, ...NAV_LINKS.slice(1)];
 
 function go(e, id) {
   e.preventDefault();
@@ -40,10 +42,11 @@ function Footer() {
             <VoltBot />
           </span>
           <p>
-            <strong>That's the whole tour.</strong> Thanks for reading all the way down.
+            <strong>{L("That's the whole tour.", "انتهت الجولة.")}</strong>{" "}
+            {L("Thanks for reading all the way down.", "شكرًا لأنك قرأت حتى النهاية.")}
           </p>
           <a className="foot-top" href="#home" onClick={(e) => go(e, "home")}>
-            Back to top <FiArrowUp aria-hidden="true" />
+            {L("Back to top", "العودة إلى الأعلى")} <FiArrowUp aria-hidden="true" />
           </a>
         </div>
 
@@ -53,17 +56,17 @@ function Footer() {
             <div>
               <h3 className="foot-name">{PROFILE.fullName}</h3>
               <p>
-                {PROFILE.role} at {PROFILE.company}
+                {PROFILE.role} {L("at", "في")} {PROFILE.company}
               </p>
               <p className="foot-where">
                 <span className="foot-dot" aria-hidden="true" />
-                {PROFILE.location} · <time>{time}</time> local
+                {PROFILE.location} · <time>{time}</time> {L("local", "بالتوقيت المحلي")}
               </p>
             </div>
           </div>
 
-          <nav className="foot-col" aria-label="Footer">
-            <h4>On this page</h4>
+          <nav className="foot-col" aria-label={L("Footer", "روابط التذييل")}>
+            <h4>{L("On this page", "في هذه الصفحة")}</h4>
             <ul className="foot-links">
               {LINKS.map((l, i) => (
                 <li key={l.id}>
@@ -77,7 +80,7 @@ function Footer() {
           </nav>
 
           <div className="foot-col">
-            <h4>Reach me</h4>
+            <h4>{L("Reach me", "تواصل معي")}</h4>
             <ul className="foot-reach">
               <li>
                 <a className="foot-mail" href={`mailto:${PROFILE.email}`}>
@@ -96,7 +99,7 @@ function Footer() {
               </li>
               <li>
                 <a href={CV_FILE} download={CV_FILE_NAME}>
-                  Résumé (PDF) <FiDownload aria-hidden="true" />
+                  {L("Résumé (PDF)", "السيرة الذاتية (PDF)")} <FiDownload aria-hidden="true" />
                 </a>
               </li>
             </ul>
@@ -106,17 +109,20 @@ function Footer() {
 
       {/* the hero wordmark, fill and outline swapped: the page closes the way it opened */}
       <p className="foot-mark" aria-hidden="true">
-        <span className="hero-name-outline">Mazen</span> <span>Ahmed</span>
+        <span className="hero-name-outline">{L("Mazen", "مازن")}</span> <span>{L("Ahmed", "أحمد")}</span>
       </p>
 
       <Container>
         <div className="foot-base">
-          <p>© {year} Mazen Ahmed. All rights reserved.</p>
+          <p>{L(`© ${year} Mazen Ahmed. All rights reserved.`, `© ${year} مازن أحمد. جميع الحقوق محفوظة.`)}</p>
           <p>
-            Hand-built with React &amp; Three.js
+            {L("Hand-built with React & Three.js", "بُني يدويًا باستخدام React و Three.js")}
             <span className="footer-kbd">
               {" "}
-              · press <kbd>Ctrl</kbd> <kbd>K</kbd>
+              · {L("press", "اضغط")}{" "}
+              <span dir="ltr">
+                <kbd>Ctrl</kbd> <kbd>K</kbd>
+              </span>
             </span>
           </p>
         </div>

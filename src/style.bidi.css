@@ -1,0 +1,546 @@
+/* GENERATED from style.css by scripts/build-rtl.js: the same stylesheet plus
+   right-to-left mirrors for the Arabic version. Do not edit: change style.css
+   and run `npm run rtl`. Hand-written Arabic rules live in arabic.css. */
+/* =====================================================================
+   THEME TOKENS — "Graphite & Volt"
+   Warm graphite + electric volt accent + a sparing signal-orange.
+   Dark is the default; [data-theme="light"] is a warm "paper" variant.
+   ===================================================================== */
+:root,
+[data-theme="dark"] {
+  --accent: #d4ff3a;            /* volt — text-safe on graphite */
+  --accent-rgb: 212, 255, 58;
+  --accent-fill: #d4ff3a;       /* button / badge fills */
+  --on-accent: #0c0c0a;         /* text on volt fills */
+  --accent-2: #ff6a3d;          /* signal orange, used sparingly */
+  --accent2-rgb: 255, 106, 61;
+  --accent-soft: rgba(212, 255, 58, 0.22);
+  --accent-gradient: linear-gradient(120deg, #d4ff3a 0%, #c2f227 100%);
+
+  --bg-primary: #0c0c0a;
+  --bg-elevated: #141412;
+
+  --text-primary: #f1eee6;
+  --text-secondary: #a9a69c;
+  --text-muted: #8f8c82;
+
+  --card-bg: rgba(241, 238, 230, 0.03);
+  --card-border: rgba(241, 238, 230, 0.09);
+  --card-border-hover: rgba(212, 255, 58, 0.55);
+  --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+
+  --nav-bg: rgba(12, 12, 10, 0.7);
+  --nav-border: rgba(241, 238, 230, 0.08);
+
+  --section-background-color: transparent;
+  --image-gradient: none;
+
+  --imp-text-color: var(--accent);
+}
+
+[data-theme="light"] {
+  --accent: #4a6b00;            /* deep olive — 4.5:1+ on paper */
+  --accent-rgb: 74, 107, 0;
+  --accent-fill: #c8f520;
+  --on-accent: #12120f;
+  --accent-2: #d9481c;
+  --accent2-rgb: 217, 72, 28;
+  --accent-soft: rgba(110, 150, 0, 0.22);
+  --accent-gradient: linear-gradient(120deg, #c8f520 0%, #b8e612 100%);
+
+  --bg-primary: #f2efe7;
+  --bg-elevated: #faf8f3;
+
+  --text-primary: #161613;
+  --text-secondary: #4a4943;
+  --text-muted: #625f57;
+
+  --card-bg: rgba(255, 255, 255, 0.6);
+  --card-border: rgba(22, 22, 19, 0.1);
+  --card-border-hover: rgba(22, 22, 19, 0.45);
+  --card-shadow: 0 10px 35px rgba(22, 22, 19, 0.08);
+
+  --nav-bg: rgba(242, 239, 231, 0.78);
+  --nav-border: rgba(22, 22, 19, 0.08);
+
+  --section-background-color: transparent;
+  --image-gradient: none;
+
+  --imp-text-color: var(--accent);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  background: var(--bg-primary) !important;
+  color: var(--text-primary);
+  transition:
+    background-color 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+
+/* clip (not hidden) so these don't become scroll containers, which would
+   stop position: sticky from working inside the page */
+body,
+.App {
+  overflow-x: clip;
+}
+
+.purple {
+  color: var(--accent) !important;
+}
+
+button:focus {
+  box-shadow: none !important;
+}
+
+.navbar-nav {
+  margin: auto;
+}
+
+/* gradient accent text used in headings */
+.gradient-text {
+  color: var(--accent);
+}
+
+/* =====================================================================
+   GLOBAL 3D BACKGROUND
+   ===================================================================== */
+.particle-field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* =====================================================================
+   CURSOR FOLLOWER — a single dot that eases toward the pointer
+   ===================================================================== */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-soft);
+  z-index: 99999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+  will-change: transform;
+}
+
+.cursor-dot.is-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-dot {
+    display: none;
+  }
+}
+
+/* =====================================================================
+   PRELOADER
+   ===================================================================== */
+#preloader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 999999;
+  background-color: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.4s var(--ease);
+}
+
+:where([dir="rtl"]) #preloader {
+  left: auto;
+  right: 0;
+}
+
+#preloader::after {
+  content: "";
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 4px solid var(--card-border);
+  border-top-color: var(--accent);
+  animation: spinLoader-ltr 0.8s linear infinite;
+}
+
+:where([dir="rtl"]) #preloader::after {
+  animation: spinLoader-rtl 0.8s linear infinite;
+}
+
+@keyframes spinLoader-ltr {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinLoader-rtl {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+#preloader-none {
+  opacity: 0;
+}
+
+#no-scroll {
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* =====================================================================
+   SCROLLBAR
+   ===================================================================== */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-elevated);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent-soft);
+  border-radius: 12px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* =====================================================================
+   BRAND, THEME SWITCH, SHARED HERO BITS
+   ===================================================================== */
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700 !important;
+  font-size: 1.3rem !important;
+  color: var(--text-primary) !important;
+  cursor: pointer;
+  text-decoration: none !important;
+}
+
+.brand-logo {
+  display: block;
+  border-radius: 11px;
+  box-shadow: 0 4px 14px var(--accent-soft);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.nav-brand:hover .brand-logo {
+  transform: translateY(-1px) rotate(-4deg);
+  box-shadow: 0 8px 20px var(--accent-soft);
+}
+
+.brand-text {
+  letter-spacing: -0.3px;
+}
+
+.brand-dot {
+  color: var(--accent);
+}
+
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 62px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  cursor: pointer;
+  transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.theme-toggle:hover {
+  border-color: var(--card-border-hover);
+  box-shadow: 0 0 16px var(--accent-soft);
+}
+
+.theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  z-index: 1;
+  transition: color 0.3s var(--ease), opacity 0.3s var(--ease);
+}
+
+/* moon sits on the left, sun on the right */
+.theme-toggle-moon {
+  color: var(--on-accent);
+  opacity: 1;
+}
+
+.theme-toggle-sun {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* the sliding indigo knob — covers the moon in dark mode */
+.theme-toggle-thumb {
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  box-shadow: 0 2px 8px var(--accent-soft);
+  transform: translateY(-50%);
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* light mode: thumb slides right over the sun */
+.theme-toggle.is-light .theme-toggle-thumb {
+  transform: translate(30px, -50%);
+}
+
+.theme-toggle.is-light .theme-toggle-moon {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.theme-toggle.is-light .theme-toggle-sun {
+  color: var(--on-accent);
+  opacity: 1;
+}
+
+/* CV button in the navbar */
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 30px;
+  padding: 6px 14px;
+  margin-bottom: 1.3rem;
+  backdrop-filter: blur(8px);
+}
+
+.hero-badge-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.6);
+  animation: pulseDot 1.8s infinite;
+}
+
+@keyframes pulseDot {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.55);
+  }
+
+  70% {
+    box-shadow: 0 0 0 8px rgba(var(--accent-rgb), 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0);
+  }
+}
+
+/* staggered entrance for the header */
+.hero-anim {
+  opacity: 0;
+  animation: heroFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-anim:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.hero-anim:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.hero-anim:nth-child(3) {
+  animation-delay: 0.31s;
+}
+
+.hero-anim:nth-child(4) {
+  animation-delay: 0.44s;
+}
+
+.hero-anim:nth-child(5) {
+  animation-delay: 0.57s;
+}
+
+.hero-anim:nth-child(6) {
+  animation-delay: 0.7s;
+}
+
+.hero-anim:nth-child(7) {
+  animation-delay: 0.83s;
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-social {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 4px;
+}
+
+:where([dir="rtl"]) .hero-social {
+  margin-left: 0;
+  margin-right: 4px;
+}
+
+.hero-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  transition: all 0.3s var(--ease);
+}
+
+.hero-social a:hover {
+  color: var(--on-accent);
+  background: var(--accent-gradient);
+  border-color: transparent;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px var(--accent-soft);
+}
+
+.hero-sub {
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  line-height: 1.7;
+  max-width: 520px;
+  margin: 1.1rem 0 1.9rem;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.hero-ghost-btn {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--card-border-hover);
+  border-radius: 30px;
+  padding: 10px 22px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s var(--ease);
+}
+
+.hero-ghost-btn:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 22px var(--accent-soft);
+}
+
+/* ---- hero terminal ---- */
+.terminal-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.terminal-dot.red {
+  background: #ff5f56;
+}
+
+.terminal-dot.yellow {
+  background: #ffbd2e;
+}
+
+.terminal-dot.green {
+  background: #27c93f;
+}
+
+
+/* =====================================================================
+   REVEAL-ON-SCROLL ANIMATION
+   ===================================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .wave {
+    animation: none;
+  }
+
+  .hero-anim {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* bootstrap's reboot loads after index.css and was resetting the body to the
+   system font, so paragraphs and nav never got the theme's typeface */
+body {
+  font-family: var(--font-body);
+}

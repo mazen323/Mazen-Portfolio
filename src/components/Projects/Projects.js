@@ -1,16 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Container } from "react-bootstrap";
-import {
-  FiArrowUpRight,
-  FiCheck,
-  FiGithub,
-  FiExternalLink,
-  FiLock,
-  FiChevronDown,
-} from "react-icons/fi";
+import { FiCheck, FiGithub, FiExternalLink, FiLock, FiChevronDown } from "react-icons/fi";
+import { FiArrowUpRight } from "../ui/Dir";
 import SectionHeader from "../ui/SectionHeader";
 import LighthouseRing from "../ui/LighthouseRing";
-import { CASE_STUDIES, SIDE_PROJECTS } from "../../data/profile";
+import { CASE_STUDIES, SIDE_PROJECTS, lhLabel } from "../../data/profile";
+import { L } from "../../i18n";
 
 function BrowserShot({ project, index }) {
   return (
@@ -20,7 +15,8 @@ function BrowserShot({ project, index }) {
         href={project.url}
         target="_blank"
         rel="noreferrer"
-        aria-label={`Visit ${project.name} (opens in a new tab)`}
+        dir="ltr"
+        aria-label={L(`Visit ${project.name} (opens in a new tab)`, `زيارة ${project.name} (يفتح في تبويب جديد)`)}
       >
         <div className="browser-bar">
           <span className="terminal-dot red" />
@@ -29,20 +25,22 @@ function BrowserShot({ project, index }) {
           <span className="browser-url">
             <FiLock /> {project.domain}
           </span>
-          <span className="browser-live">
+          <span className="browser-live" lang="en">
             <i aria-hidden="true" /> Live
           </span>
         </div>
         <div className="browser-view">
-          <img src={project.image} alt={`${project.name} homepage`} width="1200" height="558" loading="lazy" decoding="async" />
-          <span className="browser-cta">
-            Visit live site <FiArrowUpRight />
+          <img src={project.image} alt={L(`${project.name} homepage`, `الصفحة الرئيسية لموقع ${project.name}`)} width="1200" height="558" loading="lazy" decoding="async" />
+          <span className="browser-cta" dir={L("ltr", "rtl")}>
+            {L("Visit live site", "زيارة الموقع")} <FiArrowUpRight />
           </span>
         </div>
       </a>
       <figcaption>
-        <span>Fig. {String(index + 1).padStart(2, "0")}</span>
-        {project.domain} home, in production
+        <span>
+          {L("Fig.", "شكل")} {String(index + 1).padStart(2, "0")}
+        </span>
+        {L(`${project.domain} home, in production`, `واجهة ${project.domain} على بيئة الإنتاج`)}
       </figcaption>
     </figure>
   );
@@ -69,7 +67,9 @@ function CaseStudy({ project, index }) {
 
       <div className="case-body">
         <span className="case-cat">
-          <span className="case-call">MZ · {String(index + 1).padStart(2, "0")}</span>
+          <span className="case-call" lang="en" dir="ltr">
+            MZ · {String(index + 1).padStart(2, "0")}
+          </span>
           {project.category}
         </span>
         <h3 className="case-title">{project.name}</h3>
@@ -82,7 +82,7 @@ function CaseStudy({ project, index }) {
           aria-controls={pointsId}
           onClick={() => setOpen((o) => !o)}
         >
-          {open ? "Hide details" : `What I did · ${project.points.length}`}
+          {open ? L("Hide details", "إخفاء التفاصيل") : `${L("What I did", "ما قمت به")} · ${project.points.length}`}
           <FiChevronDown aria-hidden="true" />
         </button>
         <ul className="case-points" id={pointsId}>
@@ -96,7 +96,7 @@ function CaseStudy({ project, index }) {
         {(project.lighthouse.length > 0 || project.vitals) && (
           <div className="case-metrics">
             {project.lighthouse.map((m) => (
-              <LighthouseRing key={m.label} score={m.score} label={m.label} />
+              <LighthouseRing key={m.label} score={m.score} label={lhLabel(m.label)} />
             ))}
             {project.vitals &&
               project.vitals.map((v) => (
@@ -105,7 +105,7 @@ function CaseStudy({ project, index }) {
                   <span>{v.label}</span>
                 </div>
               ))}
-            <span className="case-metrics-note">Mobile Lighthouse</span>
+            <span className="case-metrics-note">{L("Mobile Lighthouse", "Lighthouse على الموبايل")}</span>
           </div>
         )}
 
@@ -127,7 +127,7 @@ function CaseStudy({ project, index }) {
             target="_blank"
             rel="noreferrer"
           >
-            Visit {project.domain} <FiArrowUpRight />
+            {L("Visit", "زيارة")} {project.domain} <FiArrowUpRight />
           </a>
         </div>
       </div>
@@ -139,7 +139,7 @@ function SideProject({ p }) {
   return (
     <article className="mini-card spotlight reveal">
       <div className="mini-thumb">
-        <img src={p.image} alt={`${p.name} screenshot`} loading="lazy" />
+        <img src={p.image} alt={L(`${p.name} screenshot`, `لقطة من ${p.name}`)} loading="lazy" />
       </div>
       <div className="mini-body">
         <h4>{p.name}</h4>
@@ -156,17 +156,17 @@ function SideProject({ p }) {
             href={p.repo}
             target="_blank"
             rel="noreferrer"
-            aria-label={`${p.name} source on GitHub`}
+            aria-label={L(`${p.name} source on GitHub`, `كود ${p.name} على GitHub`)}
           >
-            <FiGithub /> Code
+            <FiGithub /> {L("Code", "الكود")}
           </a>
           <a
             href={p.demo}
             target="_blank"
             rel="noreferrer"
-            aria-label={`${p.name} live demo`}
+            aria-label={L(`${p.name} live demo`, `معاينة ${p.name}`)}
           >
-            <FiExternalLink /> Demo
+            <FiExternalLink /> {L("Demo", "معاينة")}
           </a>
         </div>
       </div>
@@ -179,10 +179,13 @@ function Projects() {
     <Container className="section-wrap">
       <SectionHeader
         index="03"
-        eyebrow="selected work"
-        title="Products I built,"
-        accent="and how they perform."
-        lead="Six client products I built and shipped at CrocoIT, from the first component to production. I measure every launch, so each one comes with its Lighthouse scores."
+        eyebrow={L("selected work", "أعمال مختارة")}
+        title={L("Products I built,", "منتجات بنيتها،")}
+        accent={L("and how they perform.", "وهذا أداؤها.")}
+        lead={L(
+          "Six client products I built and shipped at CrocoIT, from the first component to production. I measure every launch, so each one comes with its Lighthouse scores.",
+          "ستة منتجات لعملاء بنيتها وسلّمتها في CrocoIT، من أول مكوّن حتى بيئة الإنتاج. أقيس كل إطلاق، ولذلك تجد مع كل منتج نتائجه على Lighthouse."
+        )}
       />
 
       <div className="case-list">
@@ -192,19 +195,23 @@ function Projects() {
       </div>
 
       <p className="case-footnote reveal">
-        * Performance scores are from my launch audits. Accessibility, SEO and best-practice scores
-        were re-checked on the live sites in November and December 2026.
+        {L(
+          "* Performance scores are from my launch audits. Accessibility, SEO and best-practice scores were re-checked on the live sites in November and December 2026.",
+          "* نتائج الأداء من قياساتي عند الإطلاق. أما نتائج إمكانية الوصول و SEO وأفضل الممارسات فأُعيد قياسها على المواقع نفسها في نوفمبر وديسمبر 2026."
+        )}
       </p>
 
       <div className="playground">
         <h3 className="sub-heading reveal">
-          <span className="section-index">03.1</span> Where I started
+          <span className="section-index">03.1</span> {L("Where I started", "من هنا بدأت")}
         </h3>
         <p className="sub-lead reveal">
-          Personal projects from my early days, where I built my foundations in
-          JavaScript, APIs and responsive layout.
+          {L(
+            "Personal projects from my early days, where I built my foundations in JavaScript, APIs and responsive layout.",
+            "مشاريع شخصية من بداياتي، أسّست بها مهاراتي في JavaScript والتعامل مع الـ APIs والتصميم المتجاوب."
+          )}
           <span className="swipe-hint" aria-hidden="true">
-            Swipe →
+            {L("Swipe →", "اسحب ←")}
           </span>
         </p>
         <div className="mini-grid">

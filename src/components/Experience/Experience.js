@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Container } from "react-bootstrap";
-import { FiArrowUpRight, FiCalendar, FiMapPin } from "react-icons/fi";
+import { FiCalendar, FiMapPin } from "react-icons/fi";
+import { FiArrowUpRight } from "../ui/Dir";
 import SectionHeader from "../ui/SectionHeader";
 import { tenureSince } from "../../hooks/useCairoTime";
+import { L } from "../../i18n";
 import { JOB, CASE_STUDIES } from "../../data/profile";
 
 const START = "2024-05"; // first month at CrocoIT (JOB.period)
@@ -18,7 +20,7 @@ function TenureRuler() {
     ticks.push({ i, year: month === 0 ? y + Math.floor((m - 1 + i) / 12) : null });
   }
   return (
-    <div className="tenure" role="img" aria-label={`At ${JOB.company} for ${tenureSince(START)}`}>
+    <div className="tenure" role="img" aria-label={L(`At ${JOB.company} for ${tenureSince(START)}`, `في ${JOB.company} منذ ${tenureSince(START)}`)}>
       <div className="tenure-ticks" aria-hidden="true">
         {ticks.map((t) => (
           <span
@@ -31,8 +33,10 @@ function TenureRuler() {
         ))}
       </div>
       <div className="tenure-ends" aria-hidden="true">
-        <span>May 2024</span>
-        <span>now · {tenureSince(START)}</span>
+        <span>{JOB.since}</span>
+        <span>
+          {L("now", "الآن")} · {tenureSince(START)}
+        </span>
       </div>
     </div>
   );
@@ -92,10 +96,13 @@ function Experience() {
     <Container className="section-wrap">
       <SectionHeader
         index="02"
-        eyebrow="experience"
-        title="Two years in,"
-        accent="six products live."
-        lead="At CrocoIT I own the front end end-to-end, from mapping user flows to deploying to production. Six products so far, all live."
+        eyebrow={L("experience", "الخبرة")}
+        title={L("Two years in,", "عامان من العمل،")}
+        accent={L("six products live.", "وستة منتجات على الإنتاج.")}
+        lead={L(
+          "At CrocoIT I own the front end end-to-end, from mapping user flows to deploying to production. Six products so far, all live.",
+          "في CrocoIT أتولّى الواجهة الأمامية من البداية إلى النهاية: من رسم مسارات المستخدم حتى النشر على بيئة الإنتاج. ستة منتجات حتى الآن، وجميعها تعمل."
+        )}
       />
 
       <div className="job-card reveal">
@@ -122,7 +129,7 @@ function Experience() {
           ))}
         </ul>
 
-        <div className="ship-label">Products I shipped</div>
+        <div className="ship-label">{L("Products I shipped", "منتجات سلّمتها")}</div>
         <ol className="ship-list" onPointerMove={onMove} onPointerLeave={() => setPeek(null)}>
           {CASE_STUDIES.map((p, i) => {
             const metric = headlineMetric(p);
@@ -147,9 +154,11 @@ function Experience() {
                     ))}
                   </span>
                   {metric ? (
-                    <span className="ship-metric">● {metric}</span>
+                    <span className="ship-metric" lang="en" dir="ltr">
+                      ● {metric}
+                    </span>
                   ) : (
-                    <span className="ship-metric ship-metric--muted">live</span>
+                    <span className="ship-metric ship-metric--muted">{L("live", "يعمل")}</span>
                   )}
                   <FiArrowUpRight className="ship-arrow" aria-hidden="true" />
                 </button>

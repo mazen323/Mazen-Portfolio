@@ -82,7 +82,7 @@ function ChapterBreak({ command, output, figure, n, total }) {
   }, []);
 
   return (
-    <div className="chapter-break" aria-hidden="true" ref={ref}>
+    <div className="chapter-break" aria-hidden="true" ref={ref} lang="en" dir="ltr">
       <div className="chapter-stack">
         {figure && <Blueprint name={figure} n={n} total={total} />}
         <div className="chapter-caption reveal" style={{ "--n": command.length }}>

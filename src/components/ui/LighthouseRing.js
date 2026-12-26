@@ -1,6 +1,7 @@
 import React from "react";
 import useInView from "../../hooks/useInView";
 import CountUp from "./CountUp";
+import { L } from "../../i18n";
 
 const R = 26;
 const CIRC = 2 * Math.PI * R;
@@ -36,7 +37,7 @@ function LighthouseRing({ score, label, size = 64 }) {
       </div>
       <span className="lh-label">{label}</span>
       <span className="visually-hidden">
-        {label} score {score} out of 100
+        {L(`${label} score ${score} out of 100`, `${label}: ${score} من 100`)}
       </span>
     </div>
   );

@@ -13,16 +13,26 @@ import {
 import SectionHeader from "../ui/SectionHeader";
 import { copyText } from "../Contact/Contact";
 import { CV_FILE, CV_FILE_NAME } from "../../data/profile";
+import { L } from "../../i18n";
 import cvPreview from "../../Assets/cv-preview.webp";
 import cvFull from "../../Assets/cv-full.webp";
 
-const CONTENTS = [
-  ["Professional summary", "2+ yrs · React.js / Next.js / Magento 2"],
-  ["Technical skills", "6 groups · 30+ skills"],
-  ["Experience", "CrocoIT · 6 production apps"],
-  ["Education", "B.Sc. Computer Science · GPA 3.22"],
-  ["Certifications", "Route · Eraasoft · Microsoft"],
-];
+const CONTENTS = L(
+  [
+    ["Professional summary", "2+ yrs · React.js / Next.js / Magento 2"],
+    ["Technical skills", "6 groups · 30+ skills"],
+    ["Experience", "CrocoIT · 6 production apps"],
+    ["Education", "B.Sc. Computer Science · GPA 3.22"],
+    ["Certifications", "Route · Eraasoft · Microsoft"],
+  ],
+  [
+    ["الملخص المهني", "أكثر من عامين · React.js / Next.js / Magento 2"],
+    ["المهارات التقنية", "6 مجموعات · أكثر من 30 مهارة"],
+    ["الخبرة", "CrocoIT · 6 تطبيقات على الإنتاج"],
+    ["التعليم", "بكالوريوس علوم الحاسب · المعدل 3.22"],
+    ["الشهادات", "Route · Eraasoft · Microsoft"],
+  ]
+);
 
 /** Résumé as a document on a desk: tilted paper stack + file details panel. */
 function ResumeNew() {
@@ -57,10 +67,13 @@ function ResumeNew() {
     <Container className="section-wrap">
       <SectionHeader
         index="05"
-        eyebrow="resume"
-        title="My experience,"
-        accent="on one page."
-        lead="Prefer the short version? Here is my CV: my experience, skills and education on a single page."
+        eyebrow={L("resume", "السيرة الذاتية")}
+        title={L("My experience,", "خبرتي كلها،")}
+        accent={L("on one page.", "في صفحة واحدة.")}
+        lead={L(
+          "Prefer the short version? Here is my CV: my experience, skills and education on a single page.",
+          "تفضّل النسخة المختصرة؟ هذه سيرتي الذاتية: الخبرة والمهارات والتعليم في صفحة واحدة. الملف مكتوب بالإنجليزية."
+        )}
         align="center"
       />
 
@@ -70,20 +83,20 @@ function ResumeNew() {
           className="paper-stack"
           onClick={() => setOpen(true)}
           ref={triggerRef}
-          aria-label="Preview résumé"
+          aria-label={L("Preview résumé", "معاينة السيرة الذاتية")}
         >
           <span className="paper paper--back2" aria-hidden="true" />
           <span className="paper paper--back1" aria-hidden="true" />
           <span className="paper paper--front">
             <img
               src={cvPreview}
-              alt="Page 1 of Mazen Ahmed's résumé"
+              alt={L("Page 1 of Mazen Ahmed's résumé", "الصفحة الأولى من سيرة مازن أحمد الذاتية")}
               loading="lazy"
               width="820"
               height="1160"
             />
             <span className="paper-hint">
-              <FiEye /> Preview
+              <FiEye /> {L("Preview", "معاينة")}
             </span>
           </span>
         </button>
@@ -94,8 +107,10 @@ function ResumeNew() {
               <FiFileText />
             </span>
             <span className="file-meta">
-              <strong title={CV_FILE_NAME}>{CV_FILE_NAME}</strong>
-              <span>PDF · 1 page · 52 KB · ATS-friendly</span>
+              <strong title={CV_FILE_NAME} dir="ltr">
+                {CV_FILE_NAME}
+              </strong>
+              <span>{L("PDF · 1 page · 52 KB · ATS-friendly", "PDF · صفحة واحدة · 52 KB · متوافقة مع ATS")}</span>
             </span>
           </div>
 
@@ -113,20 +128,20 @@ function ResumeNew() {
 
           <div className="file-actions">
             <a className="btn-gradient" href={CV_FILE} download={CV_FILE_NAME}>
-              <FiDownload /> Download PDF
+              <FiDownload /> {L("Download PDF", "تنزيل PDF")}
             </a>
             <button
               type="button"
               className="hero-ghost-btn"
               onClick={() => setOpen(true)}
             >
-              <FiEye /> Preview
+              <FiEye /> {L("Preview", "معاينة")}
             </button>
             <button
               type="button"
               className="icon-btn"
               onClick={onCopy}
-              aria-label="Copy link to CV"
+              aria-label={L("Copy link to CV", "نسخ رابط السيرة الذاتية")}
               aria-live="polite"
             >
               {copied ? <FiCheck /> : <FiLink />}
@@ -141,11 +156,11 @@ function ResumeNew() {
             className="cv-modal"
             role="dialog"
             aria-modal="true"
-            aria-label="Résumé preview"
+            aria-label={L("Résumé preview", "معاينة السيرة الذاتية")}
             onClick={() => setOpen(false)}
           >
             <div className="cv-modal-bar" onClick={(e) => e.stopPropagation()}>
-              <span className="cv-modal-name">
+              <span className="cv-modal-name" dir="ltr">
                 <FiFileText /> {CV_FILE_NAME}
               </span>
               <div className="cv-modal-actions">
@@ -154,7 +169,7 @@ function ResumeNew() {
                   href={CV_FILE}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label="Open PDF in new tab"
+                  aria-label={L("Open PDF in new tab", "فتح الملف في تبويب جديد")}
                 >
                   <FiExternalLink />
                 </a>
@@ -162,7 +177,7 @@ function ResumeNew() {
                   className="icon-btn"
                   href={CV_FILE}
                   download={CV_FILE_NAME}
-                  aria-label="Download PDF"
+                  aria-label={L("Download PDF", "تنزيل PDF")}
                 >
                   <FiDownload />
                 </a>
@@ -171,7 +186,7 @@ function ResumeNew() {
                   className="icon-btn"
                   ref={closeRef}
                   onClick={() => setOpen(false)}
-                  aria-label="Close preview"
+                  aria-label={L("Close preview", "إغلاق المعاينة")}
                 >
                   <FiX />
                 </button>
@@ -180,7 +195,7 @@ function ResumeNew() {
             <div className="cv-modal-scroll">
               <img
                 src={cvFull}
-                alt="Mazen Ahmed's résumé"
+                alt={L("Mazen Ahmed's résumé", "السيرة الذاتية لمازن أحمد")}
                 className="cv-modal-page"
                 onClick={(e) => e.stopPropagation()}
               />

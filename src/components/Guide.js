@@ -1,18 +1,73 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FiArrowRight, FiX } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
+import { FiArrowRight } from "./ui/Dir";
 import useMediaQuery from "../hooks/useMediaQuery";
 import VoltBot from "./ui/VoltBot";
+import { L } from "../i18n";
 
 // one short, true line per stop on the page
 const STOPS = [
-  { id: "home", label: "Intro", line: "Hi, I'm Volt. I can walk you through Mazen's work, one section at a time." },
-  { id: "about", label: "About", line: "This is Mazen: a front-end developer in Cairo, at CrocoIT since May 2024." },
-  { id: "library", label: "Library", line: "Pull any book off the shelf. Each one opens a product he shipped, and you can turn its pages." },
-  { id: "experience", label: "Experience", line: "Six products, all live. The ruler counts every month on the job." },
-  { id: "projects", label: "Work", line: "Each case study shows its real mobile Lighthouse scores, good and bad." },
-  { id: "skills", label: "Skills", line: "Pick a skill with a number on it to see which products used it." },
-  { id: "resume", label: "Resume", line: "Short on time? The whole story fits on one page." },
-  { id: "contact", label: "Contact", line: "That's the tour. Email is the fastest way to reach him." },
+  {
+    id: "home",
+    label: L("Intro", "البداية"),
+    line: L(
+      "Hi, I'm Volt. I can walk you through Mazen's work, one section at a time.",
+      "مرحبًا، أنا Volt. يمكنني أن آخذك في جولة على أعمال مازن، قسمًا بعد قسم."
+    ),
+  },
+  {
+    id: "about",
+    label: L("About", "نبذة"),
+    line: L(
+      "This is Mazen: a front-end developer in Cairo, at CrocoIT since May 2024.",
+      "هذا مازن: مطوّر واجهات أمامية في القاهرة، يعمل في CrocoIT منذ مايو 2024."
+    ),
+  },
+  {
+    id: "library",
+    label: L("Library", "المكتبة"),
+    line: L(
+      "Pull any book off the shelf. Each one opens a product he shipped, and you can turn its pages.",
+      "اسحب أي كتاب من الرف. كل كتاب يفتح منتجًا سلّمه، ويمكنك تقليب صفحاته."
+    ),
+  },
+  {
+    id: "experience",
+    label: L("Experience", "الخبرة"),
+    line: L(
+      "Six products, all live. The ruler counts every month on the job.",
+      "ستة منتجات، وجميعها تعمل. المسطرة تعدّ كل شهر قضاه في العمل."
+    ),
+  },
+  {
+    id: "projects",
+    label: L("Work", "الأعمال"),
+    line: L(
+      "Each case study shows its real mobile Lighthouse scores, good and bad.",
+      "كل دراسة حالة تعرض نتائج Lighthouse الحقيقية على الموبايل، الجيد منها والضعيف."
+    ),
+  },
+  {
+    id: "skills",
+    label: L("Skills", "المهارات"),
+    line: L(
+      "Pick a skill with a number on it to see which products used it.",
+      "اختر مهارة عليها رقم لترى المنتجات التي استُخدمت فيها."
+    ),
+  },
+  {
+    id: "resume",
+    label: L("Resume", "السيرة الذاتية"),
+    line: L("Short on time? The whole story fits on one page.", "وقتك ضيق؟ القصة كلها في صفحة واحدة."),
+  },
+  {
+    id: "contact",
+    label: L("Contact", "تواصل"),
+    line: L(
+      "That's the tour. Email is the fastest way to reach him.",
+      "انتهت الجولة. البريد الإلكتروني أسرع طريقة للوصول إليه."
+    ),
+  },
 ];
 const CLOSED_KEY = "guide-closed";
 
@@ -190,11 +245,11 @@ function Guide() {
       className={`guide ${ready ? "is-ready" : ""} ${open && !gone ? "is-open" : ""} ${gone ? "is-away" : ""} ${
         at === 0 ? "is-hero" : ""
       } ${greet === "on" && !gone ? "is-greet" : ""} ${small && docked ? "is-docked" : ""}`}
-      aria-label="Page guide"
+      aria-label={L("Page guide", "مرشد الصفحة")}
       inert={gone ? "" : undefined}
     >
       <div className="guide-bubble" role="status" aria-live="polite" inert={open && !gone ? undefined : ""}>
-        <button type="button" className="guide-close" onClick={close} aria-label="Hide the guide's tips">
+        <button type="button" className="guide-close" onClick={close} aria-label={L("Hide the guide's tips", "إخفاء نصائح المرشد")}>
           <FiX aria-hidden="true" />
         </button>
         {/* re-keyed so each new line rises in */}
@@ -202,14 +257,22 @@ function Guide() {
           {stop.line}
         </p>
         <button type="button" className="guide-next" onClick={() => goTo(next ? next.id : "home")}>
-          {at === 0 ? "Start the tour" : next ? `Next: ${next.label}` : "Back to the top"}
+          {at === 0
+            ? L("Start the tour", "ابدأ الجولة")
+            : next
+            ? `${L("Next", "التالي")}: ${next.label}`
+            : L("Back to the top", "العودة إلى الأعلى")}
           <FiArrowRight aria-hidden="true" />
         </button>
       </div>
 
       <span className="guide-sign" role="status">
-        <strong>Welcome!</strong>
-        <span>{small ? "I'm Volt. Tap me for a tour" : "I'm Volt, your guide here"}</span>
+        <strong>{L("Welcome!", "أهلًا بك!")}</strong>
+        <span>
+          {small
+            ? L("I'm Volt. Tap me for a tour", "أنا Volt. اضغط عليّ لنبدأ الجولة")
+            : L("I'm Volt, your guide here", "أنا Volt، مرشدك هنا")}
+        </span>
       </span>
 
       <button
@@ -218,7 +281,11 @@ function Guide() {
         ref={botRef}
         onClick={toggle}
         aria-expanded={open}
-        aria-label={open ? "Volt, the page guide. Hide tips" : "Volt, the page guide. Show tips"}
+        aria-label={
+          open
+            ? L("Volt, the page guide. Hide tips", "Volt، مرشد الصفحة. إخفاء النصائح")
+            : L("Volt, the page guide. Show tips", "Volt، مرشد الصفحة. عرض النصائح")
+        }
       >
         <VoltBot />
       </button>
