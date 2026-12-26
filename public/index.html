@@ -17,32 +17,81 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-  <meta property="og:type" content="website" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="keywords" content="Mazen Ahmed, Front-End Developer, React.js developer, Next.js developer, Magento 2 developer, PWA, Cairo, Egypt" />
+
+  <!-- link previews: WhatsApp, LinkedIn, Facebook, Slack, X -->
+  <meta property="og:type" content="profile" />
+  <meta property="og:site_name" content="Mazen Ahmed" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="Mazen Ahmed — Front-End Developer" />
   <meta property="og:description"
-    content="React.js · Next.js · Magento 2. Production e-commerce and education apps with 95–98 mobile Lighthouse scores." />
+    content="React.js · Next.js · Magento 2. Six e-commerce and education apps live in production, scoring up to 98 on mobile Lighthouse." />
   <meta property="og:url" content="https://mazen323.github.io/Mazen-Portfolio/" />
-  <meta property="og:image" content="https://mazen323.github.io/Mazen-Portfolio/logo512.png" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://mazen323.github.io/Mazen-Portfolio/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Mazen Ahmed, Front-End Developer. React.js, Next.js, Magento 2." />
+  <meta property="profile:first_name" content="Mazen" />
+  <meta property="profile:last_name" content="Ahmed" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mazen Ahmed — Front-End Developer" />
+  <meta name="twitter:description"
+    content="React.js · Next.js · Magento 2. Six apps live in production, scoring up to 98 on mobile Lighthouse." />
+  <meta name="twitter:image" content="https://mazen323.github.io/Mazen-Portfolio/og-image.png" />
 
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Mazen Ahmed Awad",
-      "jobTitle": "Front-End Developer",
-      "worksFor": { "@type": "Organization", "name": "CrocoIT", "url": "https://crocoit.com" },
-      "address": { "@type": "PostalAddress", "addressLocality": "Cairo", "addressCountry": "EG" },
-      "email": "mailto:mazen.ahmed.dev@gmail.com",
-      "url": "https://mazen323.github.io/Mazen-Portfolio/",
-      "sameAs": ["https://github.com/mazen323", "https://www.linkedin.com/in/mazen-elbardan-364061250/"],
-      "knowsAbout": ["React.js", "Next.js", "Magento 2", "Progressive Web Apps", "GraphQL", "TypeScript"]
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://mazen323.github.io/Mazen-Portfolio/#website",
+          "url": "https://mazen323.github.io/Mazen-Portfolio/",
+          "name": "Mazen Ahmed — Front-End Developer",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "ProfilePage",
+          "@id": "https://mazen323.github.io/Mazen-Portfolio/#page",
+          "url": "https://mazen323.github.io/Mazen-Portfolio/",
+          "name": "Mazen Ahmed — Front-End Developer (React.js · Next.js · Magento 2)",
+          "isPartOf": { "@id": "https://mazen323.github.io/Mazen-Portfolio/#website" },
+          "primaryImageOfPage": "https://mazen323.github.io/Mazen-Portfolio/og-image.png",
+          "mainEntity": { "@id": "https://mazen323.github.io/Mazen-Portfolio/#person" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://mazen323.github.io/Mazen-Portfolio/#person",
+          "name": "Mazen Ahmed Awad",
+          "alternateName": "Mazen Ahmed",
+          "jobTitle": "Front-End Developer",
+          "description": "Front-End Developer in Cairo building e-commerce and education apps with React.js, Next.js and Magento 2.",
+          "image": "https://mazen323.github.io/Mazen-Portfolio/og-image.png",
+          "worksFor": { "@type": "Organization", "name": "CrocoIT", "url": "https://crocoit.com" },
+          "address": { "@type": "PostalAddress", "addressLocality": "Cairo", "addressCountry": "EG" },
+          "email": "mailto:mazen.ahmed.dev@gmail.com",
+          "url": "https://mazen323.github.io/Mazen-Portfolio/",
+          "sameAs": ["https://github.com/mazen323", "https://www.linkedin.com/in/mazen-elbardan-364061250/"],
+          "knowsAbout": ["React.js", "Next.js", "Magento 2", "Progressive Web Apps", "GraphQL", "TypeScript"],
+          "knowsLanguage": ["ar", "en"]
+        }
+      ]
     }
   </script>
 </head>
 
 <body>
-  <noscript>You need to enable JavaScript to run this app.</noscript>
+  <noscript>
+    <h1>Mazen Ahmed — Front-End Developer</h1>
+    <p>Front-End Developer in Cairo, Egypt, building e-commerce and education apps with React.js, Next.js and Magento 2.
+      Six applications live in production.</p>
+    <p><a href="mailto:mazen.ahmed.dev@gmail.com">mazen.ahmed.dev@gmail.com</a> ·
+      <a href="https://github.com/mazen323">GitHub</a> ·
+      <a href="https://www.linkedin.com/in/mazen-elbardan-364061250/">LinkedIn</a></p>
+    <p>This portfolio needs JavaScript to show the full page.</p>
+  </noscript>
   <div id="root"></div>
 </body>
 
