@@ -273,19 +273,16 @@ function VoltCard() {
         </div>
         {!started && (
           <div className="volt-start">
-            <span className="volt-label">{L("Try asking about", "جرّب أن تسأل عن")}</span>
+            <span className="volt-label">{L("Start with a question", "ابدأ بسؤال")}</span>
             <div className="volt-tiles" role="group" aria-label={L("Suggested questions", "أسئلة مقترحة")}>
               {STARTERS.map((s) => {
                 const Icon = ICONS[s.icon];
                 return (
-                  <button key={s.label} type="button" className="volt-tile" style={{ "--i": STARTERS.indexOf(s) }} onClick={() => ask(s)} aria-label={s.say}>
+                  <button key={s.q} type="button" className="volt-tile" style={{ "--i": STARTERS.indexOf(s) }} onClick={() => ask({ ...s, say: s.q })}>
                     <span className="volt-tile-ico" aria-hidden="true">
                       <Icon />
                     </span>
-                    <span className="volt-tile-txt">
-                      <strong>{s.label}</strong>
-                      <small>{s.sub}</small>
-                    </span>
+                    <span className="volt-tile-txt">{s.q}</span>
                   </button>
                 );
               })}

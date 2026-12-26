@@ -17,7 +17,7 @@ const FILES = ["style.css", "sections.css"];
 // parts that stay left-to-right in Arabic (code, browser frames, the logo,
 // score gauges, JS-positioned pieces): their rules are never mirrored
 const KEEP_LTR =
-  /\.(browser|terminal|chapter-(cmd|caption|prompt|caret|output|stack|break)|bp\b|bp-|brand-logo|brand-caret|ticker|lh-|nav-pill|peek|skill-trace-cmd|scroll-progress|cv-modal-page|paper\b|paper--|paper-stack|tenure|volt-bar-track|lib-bar-(track|fill)|dock-track|theme-toggle|hero-name|foot-mark|portrait-tick|cursor|tagline-w|lib-spread|lib-leaf|lib-page|lib-shot)/;
+  /\.(browser|terminal|chapter-(cmd|caption|prompt|caret|output|stack|break)|bp\b|bp-|brand-logo|brand-caret|ticker|lh-|nav-pill|peek|skill-trace-cmd|scroll-progress|cv-modal-page|paper\b|paper--|paper-stack|tenure|volt-bar-track|lib-bar-(track|fill)|dock-track|theme-toggle|hero-name|foot-mark|portrait-tick|cursor|tagline-w|lib-spread|lib-leaf|lib-page|lib-shot|lang-(switch|thumb|opt))/;
 
 // The mirrored rule is written right after the rule it mirrors, with no
 // extra specificity (:where), so a later rule in the stylesheet still wins

@@ -12,17 +12,25 @@ import { OPEN_PALETTE_EVENT } from "./CommandPalette";
 import Logo from "./Logo";
 import { L, RTL, switchLang } from "../i18n";
 
-/** The other language, named in its own script. */
+/** Both languages side by side, each in its own script; the marker sits on
+    the current one and a press takes you to the other. */
 function LangSwitch({ section, block }) {
   return (
     <button
       type="button"
-      className={`lang-switch ${block ? "lang-switch--block" : ""}`}
+      className={`lang-switch ${block ? "lang-switch--block" : ""} ${RTL ? "is-ar" : ""}`}
       onClick={() => switchLang(section)}
       aria-label={L("عرض الموقع بالعربية", "View this site in English")}
       lang={RTL ? "en" : "ar"}
+      dir="ltr"
     >
-      {block ? L("العربية", "English") : L("عربي", "EN")}
+      <span className="lang-thumb" aria-hidden="true" />
+      <span className={`lang-opt ${RTL ? "" : "is-on"}`} lang="en" aria-hidden="true">
+        {block ? "English" : "EN"}
+      </span>
+      <span className={`lang-opt ${RTL ? "is-on" : ""}`} lang="ar" aria-hidden="true">
+        {block ? "العربية" : "ع"}
+      </span>
     </button>
   );
 }

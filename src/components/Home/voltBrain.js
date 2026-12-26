@@ -187,24 +187,15 @@ const F = {
   phone: to(L("Call him", "اتصل به"), "phone", L("Can I call him?", "هل يمكنني الاتصال به؟")),
   how: to(L("How he gets there", "كيف يحقق ذلك"), "strength", L("How does he get those scores?", "كيف يحقق هذه النتائج؟")),
 };
-// the first screen: each starter carries one real number or fact as its scent
+// the first screen: six questions in the visitor's own words. No answers
+// here: the answer is what Volt says when one is asked.
 export const STARTERS = [
-  { ...F.who, icon: "user", sub: L(`Since ${SINCE}`, `منذ ${SINCE}`) },
-  {
-    ...F.shipped,
-    label: L("His work", "أعماله"),
-    icon: "package",
-    sub: L(`${CASE_STUDIES.length} live products`, `${arCount(CASE_STUDIES.length, "منتج واحد", "منتجان", "منتجات", "منتجًا")} تعمل`),
-  },
-  { ...F.perf, icon: "zap", sub: L(`${PERF_MIN} to ${PERF_MAX} perf`, `الأداء ${PERF_MIN} إلى ${PERF_MAX}`) },
-  {
-    ...F.stack,
-    label: L("Tech stack", "التقنيات"),
-    icon: "layers",
-    sub: `${FOCUS[0]}${L(", ", " و ")}${FOCUS[1]}`.replace(/\.js/g, ""),
-  },
-  { ...F.page, icon: "activity", sub: L("Your real vitals", "قياسات متصفحك") },
-  { ...F.contact, label: L("Contact", "تواصل"), icon: "mail", sub: L("Email, résumé", "البريد والسيرة") },
+  { ...F.who, icon: "user", q: L(`Who is ${FIRST}?`, `من هو ${FIRST}؟`) },
+  { ...F.shipped, icon: "package", q: L("What has he shipped?", "ما الذي سلّمه؟") },
+  { ...F.perf, icon: "zap", q: L("How fast are his sites?", "ما سرعة مواقعه؟") },
+  { ...F.stack, icon: "layers", q: L("What's his stack?", "ما تقنياته؟") },
+  { ...F.page, icon: "activity", q: L("How fast is this page?", "ما سرعة هذه الصفحة؟") },
+  { ...F.contact, icon: "mail", q: L("How do I reach him?", "كيف أتواصل معه؟") },
 ];
 const ASK = {
   stack: (n) => L(`What is ${n} built with?`, `ما التقنيات المستخدمة في ${n}؟`),
