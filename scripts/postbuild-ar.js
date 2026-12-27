@@ -44,7 +44,7 @@ swap(/<\/head>/, `<link id="ar-fonts" rel="stylesheet" href="${FONTS}"/></head>`
 swap(/"inLanguage":\s*"en"/, '"inLanguage":"ar"');
 swap(
   /<noscript>[\s\S]*?<\/noscript>/,
-  `<noscript><h1>${SHORT_TITLE}</h1><p>مطوّر واجهات أمامية في القاهرة، مصر، يبني تطبيقات التجارة الإلكترونية والتعليم باستخدام React.js و Next.js و Magento 2. ستة تطبيقات على بيئة الإنتاج.</p><p><a href="mailto:mazen.ahmed.dev@gmail.com">mazen.ahmed.dev@gmail.com</a> · <a href="https://github.com/mazen323">GitHub</a> · <a href="https://www.linkedin.com/in/mazen-elbardan-364061250/">LinkedIn</a></p><p>يحتاج هذا الموقع إلى JavaScript لعرض الصفحة كاملة. <a href="${SITE}">English version</a></p></noscript>`
+  `<noscript><h1>${SHORT_TITLE}</h1><p>مطوّر واجهات أمامية في القاهرة، مصر، يبني تطبيقات التجارة الإلكترونية والتعليم باستخدام React.js و Next.js و Magento 2. ستة تطبيقات على بيئة الإنتاج.</p><p><a href="mailto:mazen.ahmed.dev@gmail.com">mazen.ahmed.dev@gmail.com</a> · <a href="https://github.com/mazen323">GitHub</a> · <a href="https://www.linkedin.com/in/mazen-elbardan">LinkedIn</a></p><p>يحتاج هذا الموقع إلى JavaScript لعرض الصفحة كاملة. <a href="${SITE}">English version</a></p></noscript>`
 );
 
 fs.mkdirSync(path.join(BUILD, "ar"), { recursive: true });
