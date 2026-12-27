@@ -1,8 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
-import { FiX } from "react-icons/fi";
-import { FiArrowRight } from "./ui/Dir";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { FiArrowUp, FiRotateCcw, FiX } from "react-icons/fi";
+import { FiArrowRight, FiCornerDownRight } from "./ui/Dir";
 import useMediaQuery from "../hooks/useMediaQuery";
+import useLiveVitals from "../hooks/useLiveVitals";
 import VoltBot from "./ui/VoltBot";
+import Typed from "./ui/Typed";
+import { Proof } from "./Home/VoltCard";
+import { contextFor, respond } from "./Home/voltBrain";
 import { L } from "../i18n";
 
 // one short, true line per stop on the page
@@ -11,8 +15,8 @@ const STOPS = [
     id: "home",
     label: L("Intro", "البداية"),
     line: L(
-      "Hi, I'm Volt. I can walk you through Mazen's work, one section at a time.",
-      "مرحبًا، أنا Volt. يمكنني أن آخذك في جولة على أعمال مازن، قسمًا بعد قسم."
+      "Hi, I'm Volt. Ask me about Mazen from anywhere on the page, or let me walk you through it.",
+      "مرحبًا، أنا Volt. اسألني عن مازن من أي مكان في الصفحة، أو دعني آخذك في جولة."
     ),
   },
   {
@@ -79,22 +83,48 @@ function goTo(id) {
 }
 
 /**
- * Volt: a small scripted guide. It greets the visitor, watches the pointer,
- * and offers the next section. Not a chat bot; every line is written by hand.
+ * Volt, the page assistant. It follows the visitor down the page, knows which
+ * section (and which case study) is on screen, offers the questions that fit
+ * it, and answers in place with the same engine as the hero console
+ * (voltBrain.js). The tour is still there, as the quiet option.
+ *
+ * It stays out of the way: closed by default, it only raises a one-line
+ * suggestion when the visitor settles on a new section, and never again
+ * once they have closed it.
  */
 function Guide() {
   const [at, setAt] = useState(0);
+  const [proj, setProj] = useState(null);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [away, setAway] = useState(false);
-  // the welcome sign: "idle" until Volt is first seen, "on" while it is held up, then "done"
+  // the welcome tag: "idle" until Volt is first seen, "on" while it shows, then "done"
   const [greet, setGreet] = useState("idle");
   const [docked, setDocked] = useState(false);
+  // the question being answered, if any: { q, text, proof, follow }
+  const [qa, setQa] = useState(null);
+  // what Volt is doing with it: "think", "speak", then "idle"
+  const [phase, setPhase] = useState("idle");
+  const [cue, setCue] = useState("");
+  // a one-line suggestion raised beside the robot while the panel is closed
+  const [nudge, setNudge] = useState(null);
+  const [draft, setDraft] = useState("");
+  const [writing, setWriting] = useState(false);
   const small = useMediaQuery("(max-width: 991px)");
+  const vitals = useLiveVitals();
+  const rootRef = useRef(null);
   const botRef = useRef(null);
+  const bodyRef = useRef(null);
+  const inputRef = useRef(null);
+  const skipRef = useRef(null);
   const closedRef = useRef(false);
+  const ctxRef = useRef({});
+  const nudgedRef = useRef(new Set());
+  const qaRef = useRef(qa);
+  qaRef.current = qa;
+  const done = !qa || phase === "idle";
 
-  // arrive once the preloader is gone, and say hello
+  // arrive once the preloader is gone
   useEffect(() => {
     try {
       closedRef.current = window.sessionStorage.getItem(CLOSED_KEY) === "1";
@@ -105,12 +135,9 @@ function Guide() {
     return () => clearTimeout(t);
   }, []);
 
-  // which section is on screen; eyes glance the way the page is moving
+  // which section is on screen, and which case study inside the work section
   useEffect(() => {
     let raf = 0;
-    let lastY = window.scrollY;
-    let settle = 0;
-    let look = 0;
     const update = () => {
       raf = 0;
       const line = window.innerHeight * 0.4;
@@ -120,6 +147,13 @@ function Guide() {
         if (el && el.getBoundingClientRect().top <= line) current = i;
       });
       setAt(current);
+      let reading = null;
+      if (STOPS[current].id === "projects")
+        document.querySelectorAll('[id^="case-"]:not([id^="case-points"])').forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.top <= line * 1.4 && r.bottom > line) reading = el.id.slice(5);
+        });
+      setProj(reading);
       const doc = document.documentElement;
       // (the page is one screen tall while the preloader holds it, so never at the very top)
       setAway(window.scrollY > 400 && window.scrollY + window.innerHeight > doc.scrollHeight - 160);
@@ -127,22 +161,6 @@ function Guide() {
       const home = document.getElementById("home");
       const pastHero = home ? home.getBoundingClientRect().bottom < window.innerHeight * 0.6 : window.scrollY > 320;
       setDocked(pastHero);
-      const bot = botRef.current;
-      if (bot) {
-        const dy = window.scrollY - lastY;
-        // write the look direction only when it changes, not on every frame
-        const dir = dy > 0 ? 1 : dy < 0 ? -1 : 0;
-        if (dir && dir !== look) {
-          look = dir;
-          bot.style.setProperty("--ey", `${dir * 2.5}px`);
-        }
-        clearTimeout(settle);
-        settle = setTimeout(() => {
-          look = 0;
-          bot.style.setProperty("--ey", "0px");
-        }, 260);
-      }
-      lastY = window.scrollY;
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -151,12 +169,11 @@ function Guide() {
     update();
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(settle);
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
-  // eyes follow a mouse pointer
+  // the eyes follow a mouse pointer
   useEffect(() => {
     let raf = 0;
     let last = null;
@@ -184,24 +201,51 @@ function Guide() {
     };
   }, []);
 
-  // a new section: speak up again, unless the visitor asked for quiet
-  // (wide screens only: on a phone the tip would sit on the content, so it opens on tap)
-  // (and only once the welcome sign is back down)
-  useEffect(() => {
-    if (ready && greet === "done" && !closedRef.current && !small) setOpen(true);
-  }, [at, ready, small, greet]);
+  // while an answer arrives keep its newest words in view; once it is out, show it from the top
+  const follow_ = useCallback(() => {
+    const el = bodyRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
+  const onPhase = useCallback((p) => {
+    setPhase(p);
+    const a = qaRef.current;
+    if (p !== "idle" || !a) return;
+    // a pleased hop, or a tilt of the head when it had to pass the question on
+    setCue(`${a.proof && a.proof.type === "send" ? "hm" : "yes"}:${a.n}`);
+    const el = bodyRef.current;
+    if (el && el.scrollHeight > el.clientHeight) el.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
-  // on small screens an opened tip steps aside by itself, and when the section changes
+  // on small screens an untouched tip steps aside by itself, and when the section changes
+  const busy = Boolean(qa) || writing || draft !== "";
   useEffect(() => {
-    if (!small || !open) return undefined;
+    if (!small || !open || busy) return undefined;
     const t = setTimeout(() => setOpen(false), 8000);
     return () => clearTimeout(t);
-  }, [small, open]);
+  }, [small, open, busy]);
   const seenAt = useRef(0);
   useEffect(() => {
-    if (small && seenAt.current !== at) setOpen(false);
+    if (small && seenAt.current !== at && !busy) setOpen(false);
     seenAt.current = at;
-  }, [small, at]);
+  }, [small, at, busy]);
+
+  // a phone keyboard covers the bottom of the screen: lift the panel above it
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const root = rootRef.current;
+    if (!vv || !writing) {
+      if (root) root.style.removeProperty("--kb");
+      return undefined;
+    }
+    const lift = () => root.style.setProperty("--kb", `${Math.max(0, window.innerHeight - vv.height - vv.offsetTop)}px`);
+    vv.addEventListener("resize", lift);
+    vv.addEventListener("scroll", lift);
+    lift();
+    return () => {
+      vv.removeEventListener("resize", lift);
+      vv.removeEventListener("scroll", lift);
+    };
+  }, [writing]);
 
   const remember = (closed) => {
     closedRef.current = closed;
@@ -211,24 +255,57 @@ function Guide() {
       /* private mode: the choice just lasts for this page view */
     }
   };
+  const back = () => {
+    ctxRef.current = {};
+    setQa(null);
+    setPhase("idle");
+  };
   const close = () => {
     remember(true);
     setOpen(false);
+    setNudge(null);
+    back();
   };
-  const toggle = () => {
-    if (open) close();
-    else {
-      remember(false);
-      setGreet("done");
-      setOpen(true);
-    }
+  // opened by hand: Volt looks up, and on a wide screen the field is ready to type in
+  // (not on a phone, where focusing would throw the keyboard over the page)
+  const show = () => {
+    remember(false);
+    setGreet("done");
+    setNudge(null);
+    setOpen(true);
+    setCue(`nod:${Date.now()}`);
+    if (!small) setTimeout(() => inputRef.current && inputRef.current.focus({ preventScroll: true }), 120);
+  };
+  const toggle = () => (open ? close() : show());
+
+  const stop = STOPS[at];
+  const next = STOPS[at + 1];
+  const here = contextFor(stop.id, proj);
+
+  // one path for typed questions and tapped suggestions; a typed question
+  // inherits the case study on screen ("what is it built with?")
+  const ask = (input) => {
+    const said = input.text || input.say || input.label;
+    const ctx = ctxRef.current.project || !proj ? ctxRef.current : { ...ctxRef.current, project: proj };
+    const reply = respond(input.to ? { to: input.to, text: said } : { text: said }, ctx);
+    ctxRef.current = reply.ctx;
+    // set with the answer, so it never shows as finished for a frame
+    setPhase("think");
+    setQa((was) => ({ n: was ? was.n + 1 : 1, q: said, text: reply.text, proof: reply.proof, follow: reply.follow || [] }));
+  };
+  const send = (e) => {
+    e.preventDefault();
+    const said = draft.trim();
+    if (!said) return;
+    ask({ text: said });
+    setDraft("");
   };
 
   // wide screens: Volt lives in the hero console first, and steps out once the visitor scrolls on
   // (on phones it arrives together with the dock, once the hero is behind)
   const gone = away || (small ? !docked : at === 0);
 
-  // the first time Volt is on screen it holds up a welcome sign for a few seconds
+  // the first time Volt is on screen it introduces itself for a few seconds
   useEffect(() => {
     if (ready && !gone && greet === "idle") setGreet("on");
   }, [ready, gone, greet]);
@@ -237,43 +314,173 @@ function Guide() {
     const t = setTimeout(() => setGreet("done"), 4600);
     return () => clearTimeout(t);
   }, [greet]);
-  const stop = STOPS[at];
-  const next = STOPS[at + 1];
+
+  const shown = open && !gone;
+  const chips = qa ? (done ? qa.follow.slice(0, 3) : []) : here.chips;
+  const state = !done ? phase : shown && writing && draft ? "listen" : "idle";
+
+  // closed, and the visitor has settled on a new place: raise one question that fits it,
+  // once per place, and take it down again. Scrolling past quickly raises nothing
+  const place = `${stop.id}/${proj || ""}`;
+  const offer = here.chips[0];
+  useEffect(() => {
+    setNudge(null);
+    if (!ready || gone || open || greet !== "done" || closedRef.current || nudgedRef.current.has(place)) return undefined;
+    let down = 0;
+    const up = setTimeout(() => {
+      nudgedRef.current.add(place);
+      setNudge(offer);
+      down = setTimeout(() => setNudge(null), 5200);
+    }, 1400);
+    return () => {
+      clearTimeout(up);
+      clearTimeout(down);
+    };
+    // (offer follows place)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [place, ready, gone, open, greet]);
+
+  // Escape closes the panel and hands focus back to the robot
+  useEffect(() => {
+    if (!shown) return undefined;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      const inside = rootRef.current && rootRef.current.contains(document.activeElement);
+      setOpen(false);
+      if (inside && botRef.current) botRef.current.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [shown]);
+
+  // on a phone the panel sits on the content: a tap anywhere else puts it away
+  useEffect(() => {
+    if (!shown || !small) return undefined;
+    const onDown = (e) => {
+      if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [shown, small]);
+
+  const signUp = (greet === "on" || Boolean(nudge)) && !gone && !open;
 
   return (
     <aside
-      className={`guide ${ready ? "is-ready" : ""} ${open && !gone ? "is-open" : ""} ${gone ? "is-away" : ""} ${
+      ref={rootRef}
+      className={`guide ${ready ? "is-ready" : ""} ${shown ? "is-open" : ""} ${gone ? "is-away" : ""} ${
         at === 0 ? "is-hero" : ""
-      } ${greet === "on" && !gone ? "is-greet" : ""} ${small && docked ? "is-docked" : ""}`}
-      aria-label={L("Page guide", "مرشد الصفحة")}
+      } ${signUp ? "is-greet" : ""} ${small && docked ? "is-docked" : ""}`}
+      aria-label={L("Volt, the page assistant", "Volt، مساعد الصفحة")}
       inert={gone ? "" : undefined}
     >
-      <div className="guide-bubble" role="status" aria-live="polite" inert={open && !gone ? undefined : ""}>
-        <button type="button" className="guide-close" onClick={close} aria-label={L("Hide the guide's tips", "إخفاء نصائح المرشد")}>
-          <FiX aria-hidden="true" />
-        </button>
-        {/* re-keyed so each new line rises in */}
-        <p className="guide-line" key={at}>
-          {stop.line}
-        </p>
-        <button type="button" className="guide-next" onClick={() => goTo(next ? next.id : "home")}>
-          {at === 0
-            ? L("Start the tour", "ابدأ الجولة")
-            : next
-            ? `${L("Next", "التالي")}: ${next.label}`
-            : L("Back to the top", "العودة إلى الأعلى")}
+      <div className="guide-bubble va" inert={shown ? undefined : ""}>
+        <div className="va-head">
+          <span className="va-tag">
+            <strong>Volt</strong>
+            {/* re-keyed so the place rolls in when it changes */}
+            <span key={`${at}${here.name || ""}`}>
+              {stop.label}
+              {here.name ? ` · ${here.name}` : ""}
+            </span>
+          </span>
+          {qa && (
+            <button type="button" className="va-icon" onClick={back} aria-label={L("Clear this answer", "مسح هذه الإجابة")}>
+              <FiRotateCcw aria-hidden="true" />
+            </button>
+          )}
+          <button type="button" className="va-icon" onClick={close} aria-label={L("Close Volt", "إغلاق Volt")}>
+            <FiX aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="va-body" ref={bodyRef} role="status" aria-live="polite" aria-busy={!done}>
+          {qa ? (
+            <>
+              <p className="va-q" dir="auto">
+                {qa.q}
+              </p>
+              {/* a tap on an answer that is still arriving shows all of it */}
+              <p className="va-a" onClick={done ? undefined : () => skipRef.current && skipRef.current()}>
+                <Typed key={qa.n} text={qa.text} onPhase={onPhase} onTick={follow_} skipRef={skipRef} />
+              </p>
+              {qa.proof && done && (
+                <div className="volt-proof">
+                  <Proof proof={qa.proof} vitals={vitals} onAsk={ask} />
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="guide-line" key={`${at}${here.name || ""}`}>
+              {here.line || stop.line}
+            </p>
+          )}
+        </div>
+
+        {chips.length > 0 && (
+          <div className="va-chips" role="group" aria-label={L("Suggested questions", "أسئلة مقترحة")} key={qa ? qa.q : `${at}${here.name || ""}`}>
+            {chips.map((c) => (
+              <button key={c.label} type="button" className="volt-chip" onClick={() => ask(c)} aria-label={c.say}>
+                <FiCornerDownRight aria-hidden="true" />
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <form className="va-form" onSubmit={send}>
+          <label className="volt-sr" htmlFor="va-input">
+            {L("Ask Volt about Mazen", "اسأل Volt عن مازن")}
+          </label>
+          <input
+            id="va-input"
+            ref={inputRef}
+            type="text"
+            dir={draft ? "auto" : undefined}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onFocus={() => setWriting(true)}
+            onBlur={() => setWriting(false)}
+            placeholder={here.name ? L(`Ask about ${here.name}…`, `اسأل عن ${here.name}…`) : L("Ask Volt anything…", "اسأل Volt أي شيء…")}
+            autoComplete="off"
+            maxLength={160}
+            enterKeyHint="send"
+          />
+          <button type="submit" className="va-send" disabled={!draft.trim()} aria-label={L("Send", "إرسال")}>
+            <FiArrowUp aria-hidden="true" />
+          </button>
+        </form>
+
+        <button type="button" className="va-tour" onClick={() => goTo(next ? next.id : "home")}>
+          <span>{L("Tour", "الجولة")}</span>
+          {at === 0 ? L("Start with About", "ابدأ بالنبذة") : next ? `${L("Next", "التالي")}: ${next.label}` : L("Back to the top", "العودة إلى الأعلى")}
           <FiArrowRight aria-hidden="true" />
         </button>
       </div>
 
-      <span className="guide-sign" role="status">
-        <strong>{L("Welcome!", "أهلًا بك!")}</strong>
-        <span>
-          {small
-            ? L("I'm Volt. Tap me for a tour", "أنا Volt. اضغط عليّ لنبدأ الجولة")
-            : L("I'm Volt, your guide here", "أنا Volt، مرشدك هنا")}
-        </span>
-      </span>
+      {/* the introduction first, then one fitting question per place; a press asks it */}
+      <button
+        type="button"
+        className={`guide-sign ${nudge ? "is-ask" : ""}`}
+        onClick={() => {
+          const q = nudge;
+          show();
+          if (q) ask(q);
+        }}
+        inert={signUp ? undefined : ""}
+      >
+        {nudge ? (
+          <>
+            <span>{here.name ? L(`Ask Volt about ${here.name}`, `اسأل Volt عن ${here.name}`) : L("Ask Volt", "اسأل Volt")}</span>
+            <strong>{nudge.say}</strong>
+          </>
+        ) : (
+          <>
+            <strong>{L("Ask me anything", "اسألني أي شيء")}</strong>
+            <span>{small ? L("I'm Volt. Tap to ask", "أنا Volt. اضغط واسأل") : L("I'm Volt, I know this page", "أنا Volt، وأعرف هذه الصفحة")}</span>
+          </>
+        )}
+      </button>
 
       <button
         type="button"
@@ -281,13 +488,9 @@ function Guide() {
         ref={botRef}
         onClick={toggle}
         aria-expanded={open}
-        aria-label={
-          open
-            ? L("Volt, the page guide. Hide tips", "Volt، مرشد الصفحة. إخفاء النصائح")
-            : L("Volt, the page guide. Show tips", "Volt، مرشد الصفحة. عرض النصائح")
-        }
+        aria-label={open ? L("Volt, the page assistant. Close", "Volt، مساعد الصفحة. إغلاق") : L("Volt, the page assistant. Open", "Volt، مساعد الصفحة. فتح")}
       >
-        <VoltBot />
+        <VoltBot state={state} cue={cue} />
       </button>
     </aside>
   );

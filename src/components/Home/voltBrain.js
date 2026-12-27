@@ -215,6 +215,30 @@ const CHIP = {
   next: (n) => L(`Next: ${n}`, `التالي: ${n}`),
 };
 
+/* ---------- the page assistant: what is worth asking from where you are ---------- */
+
+const HERE = {
+  home: [F.who, F.shipped, F.perf],
+  about: [F.exp, F.strength, F.speaks],
+  library: [F.shipped, F.side, F.cert],
+  experience: [F.exp, F.deploy, F.ux],
+  projects: [F.shipped, F.perf, F.how],
+  skills: [F.stack, F.ux, F.deploy],
+  resume: [F.cv, F.edu, F.cert],
+  contact: [F.contact, F.social, F.phone],
+};
+/** Questions that fit the section on screen, or the case study being read. */
+export function contextFor(section, projectId) {
+  const p = section === "projects" && projectId ? byId(projectId) : null;
+  if (!p) return { chips: HERE[section] || HERE.home };
+  const n = short(p.name);
+  return {
+    name: n,
+    line: L(`You're reading ${n}. Ask me about it, or pick a question.`, `أنت تقرأ الآن عن ${n}. اسألني عنه، أو اختر سؤالًا.`),
+    chips: [project(p, "stack", CHIP.stack), project(p, "speed", CHIP.scores), project(p, "role", CHIP.did)],
+  };
+}
+
 /* ---------- the answers ---------- */
 
 const mail = (said) => ({ type: "send", said });

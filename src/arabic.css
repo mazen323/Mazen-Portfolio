@@ -141,3 +141,18 @@ html[lang="ar"] {
 [dir="rtl"] .mobile-prefs .lang-opt {
   direction: rtl;
 }
+
+/* ---------- Volt, the page assistant ---------- */
+:lang(ar) .va-tag span,
+:lang(ar) .va-tour span {
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  font-size: 0.75rem;
+}
+:lang(ar) .va-body .guide-line,
+:lang(ar) .va-a {
+  line-height: 24px;
+}
+:lang(ar) .guide-sign.is-ask span {
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  font-size: 0.75rem;
+}

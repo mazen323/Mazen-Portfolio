@@ -5216,88 +5216,9 @@ body:has(.mobile-menu.is-open) .guide {
   cursor: pointer;
   animation: guideFloat 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
 }
-.guide-bot svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(3px 3px 0 rgba(18, 18, 15, 0.25));
-}
 @keyframes guideFloat {
   to {
     transform: translateY(-6px);
-  }
-}
-.guide-head {
-  fill: var(--accent-fill);
-  stroke: var(--ink);
-  stroke-width: 2.5;
-}
-.guide-ink {
-  fill: var(--ink);
-}
-.guide-ink-line {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.guide-antenna {
-  fill: var(--accent-2);
-  stroke: var(--ink);
-  stroke-width: 2;
-}
-.guide-hand {
-  fill: var(--accent-fill);
-  stroke: var(--ink);
-  stroke-width: 2;
-}
-.guide-arm-line {
-  stroke-width: 4;
-}
-.guide-eyes {
-  transform: translate(var(--ex), var(--ey));
-  transition: transform 0.3s var(--ease);
-}
-.guide-eye {
-  fill: var(--accent-fill);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: guideBlink 5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-@keyframes guideBlink {
-  0%,
-  94%,
-  100% {
-    transform: scaleY(1);
-  }
-  97% {
-    transform: scaleY(0.1);
-  }
-}
-/* the wave: on arrival, and every time it has something new to say */
-.guide-arm {
-  transform-box: view-box;
-  transform-origin: 47px 62px;
-}
-.guide.is-open .guide-arm {
-  animation: guideWave 1.6s cubic-bezier(0.45, 0, 0.55, 1) 0.2s 1 both;
-}
-.guide.is-hero.is-open .guide-arm {
-  animation-iteration-count: 2;
-}
-@keyframes guideWave {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  20%,
-  60% {
-    transform: rotate(-38deg);
-  }
-  40%,
-  80% {
-    transform: rotate(-8deg);
   }
 }
 
@@ -5335,40 +5256,6 @@ body:has(.mobile-menu.is-open) .guide {
     transform: translateY(8px);
   }
 }
-.guide-next {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--text-primary);
-  background: var(--accent-fill);
-  color: var(--on-accent);
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  transition: transform 0.3s var(--ease);
-}
-.guide-next:hover {
-  transform: translateX(2px);
-}
-.guide-close {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--text-muted);
-}
-.guide-close:hover {
-  color: var(--text-primary);
-}
 /* the welcome sign Volt holds up the first time it is seen */
 .guide-sign {
   position: absolute;
@@ -5393,7 +5280,6 @@ body:has(.mobile-menu.is-open) .guide {
     transform 0.6s var(--ease);
   pointer-events: none;
 }
-/* the stick it is held by */
 .guide-sign::after {
   content: "";
   position: absolute;
@@ -5419,18 +5305,6 @@ body:has(.mobile-menu.is-open) .guide {
 .guide.is-greet .guide-sign {
   opacity: 1;
   transform: none;
-  animation: signSway 2.2s cubic-bezier(0.45, 0, 0.55, 1) 0.6s 2 alternate;
-}
-@keyframes signSway {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(-4deg);
-  }
-}
-.guide.is-greet .guide-arm {
-  animation: guideWave 1.6s cubic-bezier(0.45, 0, 0.55, 1) 0.3s 2 both;
 }
 @media (max-width: 991px) {
   /* Volt's seat is the right end of the dock; over the hero (no dock yet) it
@@ -5459,9 +5333,6 @@ body:has(.mobile-menu.is-open) .guide {
     scale: 1;
     animation: none;
   }
-  .guide.is-docked .guide-bot svg {
-    filter: none;
-  }
   .guide-sign {
     right: calc(8px - var(--seat));
     bottom: 66px;
@@ -5480,13 +5351,6 @@ body:has(.mobile-menu.is-open) .guide {
     margin: 0 0 16px;
     border-radius: 16px;
   }
-  .guide-next {
-    min-height: 44px;
-  }
-  .guide-close {
-    width: 44px;
-    height: 44px;
-  }
   /* the dock keeps a fixed width so the seat never moves */
   .dock {
     width: min(340px, calc(100vw - 24px));
@@ -5503,9 +5367,6 @@ body:has(.mobile-menu.is-open) .guide {
 }
 @media (prefers-reduced-motion: reduce) {
   .guide-bot,
-  .guide-eye,
-  .guide.is-open .guide-arm,
-  .guide.is-greet .guide-arm,
   .guide.is-greet .guide-sign,
   .guide-line {
     animation: none;
@@ -5513,8 +5374,7 @@ body:has(.mobile-menu.is-open) .guide {
   .guide,
   .guide-bot,
   .guide-bubble,
-  .guide-sign,
-  .guide-eyes {
+  .guide-sign {
     transition: none;
   }
 }
@@ -5569,21 +5429,13 @@ body:has(.mobile-menu.is-open) .guide {
   border: 1px solid var(--card-border);
   background: var(--bg-primary);
 }
-.volt-bot-in,
-.volt-bot svg,
-.volt-ava svg {
+.volt-bot-in {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
-.volt-bot .guide-arm {
-  animation: guideWave 1.6s cubic-bezier(0.45, 0, 0.55, 1) 0.1s 1 both;
-}
 /* the antenna lights up while Volt is working on an answer */
-.volt.is-typing .guide-antenna {
-  animation: voltThink 0.7s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
-}
 @keyframes voltThink {
   to {
     fill: var(--accent-fill);
@@ -6254,8 +6106,6 @@ body:has(.mobile-menu.is-open) .guide {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .volt-bot .guide-arm,
-  .volt.is-typing .guide-antenna,
   .volt-dots i,
   .volt-row,
   .volt-msg,
@@ -6374,23 +6224,10 @@ body:has(.mobile-menu.is-open) .guide {
    stem) take the page's text colour, so the robot keeps its outline on
    graphite; the face stays dark on volt in both themes
    ===================================================================== */
-.guide-out {
-  fill: var(--text-primary);
-}
-.guide-out-line {
-  stroke: var(--text-primary);
-}
-.guide-hand,
-.guide-antenna {
-  stroke: var(--text-primary);
-}
 /* on the volt sign and the dock the outline must follow that surface instead */
 .guide-sign {
   border-color: var(--on-accent);
   box-shadow: 3px 3px 0 var(--text-primary);
-}
-[data-theme="dark"] .guide-bot svg {
-  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.5));
 }
 
 /* =====================================================================
@@ -6467,15 +6304,6 @@ body:has(.mobile-menu.is-open) .guide {
   flex: none;
   width: 56px;
   height: 56px;
-}
-.foot-bot svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.foot-bot .guide-arm {
-  animation: guideWave 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 .foot-bye p {
   flex: 1;
@@ -6700,11 +6528,6 @@ body:has(.mobile-menu.is-open) .guide {
     align-items: flex-start;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .foot-bot .guide-arm {
-    animation: none;
-  }
-}
 
 /* =====================================================================
    SCROLL PERFORMANCE — measured, then fixed:
@@ -6713,21 +6536,6 @@ body:has(.mobile-menu.is-open) .guide {
    2. no blur on cards that scroll: each one re-sampled its backdrop per frame
    3. the grain layer covers the screen once, not four times
    ===================================================================== */
-/* blink is a class toggled by a timer (VoltBot.js) */
-.guide-eye {
-  animation: none;
-  transition: transform 0.1s var(--ease);
-}
-.is-blink .guide-eye {
-  transform: scaleY(0.1);
-}
-/* the footer robot waves three times when it comes into view */
-.foot-bot .guide-arm {
-  animation: none;
-}
-.foot.is-seen .foot-bot .guide-arm {
-  animation: guideWave 1.6s cubic-bezier(0.45, 0, 0.55, 1) 0.2s 3 both;
-}
 /* pulsing dots: a ring that scales and fades (compositor only) instead of
    an animated box-shadow (repaint every frame) */
 .hero-badge-dot,
@@ -6776,12 +6584,8 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .hero-badge-dot::after,
   .bento-pulse::after,
-  .audit-live::after,
-  .foot.is-seen .foot-bot .guide-arm {
+  .audit-live::after {
     animation: none;
-  }
-  .guide-eye {
-    transition: none;
   }
 }
 
@@ -7739,4 +7543,641 @@ body::after {
   .mobile-prefs .lang-opt svg {
     display: none;
   }
+}
+
+/* =====================================================================
+   VOLT, THE ROBOT — a dark head with a volt outline, two eyes and a voice
+   line for a mouth. It blinks and tilts at rest, scans while it searches
+   and talks while it answers. Every motion is a transform or opacity on a
+   plain box, and the looping ones only run for as long as an answer takes
+   ===================================================================== */
+.bot {
+  --bot-ink: #12120f;
+  --bot-line: var(--text-primary);
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+}
+.bot-in {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 90%;
+}
+.bot-antenna {
+  position: absolute;
+  top: 3%;
+  left: 47%;
+  width: 6%;
+  height: 20%;
+  border-radius: 999px;
+  background: var(--bot-line);
+  transform-origin: 50% 100%;
+}
+.bot-antenna i {
+  position: absolute;
+  top: -18%;
+  left: -100%;
+  width: 300%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid var(--bot-ink);
+  background: var(--accent-2);
+}
+/* the ping: a ring that grows and fades from the antenna tip */
+.bot-antenna i::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-2);
+  opacity: 0;
+}
+.bot-ear {
+  position: absolute;
+  top: 47%;
+  left: 2%;
+  width: 9%;
+  height: 22%;
+  border-radius: 999px;
+  background: var(--bot-line);
+}
+.bot-ear + .bot-ear {
+  left: auto;
+  right: 2%;
+}
+.bot-head {
+  position: absolute;
+  top: 21%;
+  right: 10%;
+  bottom: 3%;
+  left: 10%;
+  border-radius: 34%;
+  border: 2px solid var(--accent-fill);
+  background: var(--bot-ink);
+  box-shadow: 0 0 0 1.5px var(--bot-ink);
+}
+.bot-eyes {
+  position: absolute;
+  top: 25%;
+  right: 0;
+  left: 0;
+  height: 30%;
+  display: flex;
+  justify-content: center;
+  gap: 17%;
+  translate: var(--ex, 0px) var(--ey, 0px);
+}
+.bot-eyes i {
+  width: 17%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-fill);
+}
+.bot-mouth {
+  position: absolute;
+  bottom: 17%;
+  left: 31%;
+  width: 38%;
+  height: 18%;
+  display: flex;
+  align-items: center;
+  gap: 10%;
+}
+.bot-mouth i {
+  flex: 1;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  transform: scaleY(var(--h));
+}
+.bot-mouth i:nth-child(1) {
+  --h: 0.28;
+}
+.bot-mouth i:nth-child(2) {
+  --h: 0.5;
+}
+.bot-mouth i:nth-child(3) {
+  --h: 0.5;
+}
+.bot-mouth i:nth-child(4) {
+  --h: 0.28;
+}
+
+/* ---- motion ----
+   Every moving part eases toward a value: the stylesheet sets the resting
+   one, VoltBot.js sets the next one while it speaks or searches. A state
+   can change at any moment and the part glides from where it is */
+.bot-in {
+  transition: transform 0.5s var(--ease);
+}
+.bot-antenna {
+  transition: transform 0.5s var(--ease);
+}
+.bot-ear {
+  transition: transform 0.3s var(--ease);
+}
+.bot-eyes {
+  transform: translateX(var(--sx, 0%));
+  transition:
+    translate 0.3s var(--ease),
+    transform 0.46s cubic-bezier(0.45, 0, 0.55, 1);
+}
+.bot-eyes i {
+  transition: transform 0.24s var(--ease);
+}
+.bot-mouth i {
+  transition: transform 0.4s var(--ease);
+}
+
+/* at rest: a blink, and now and then a tilt of the head (classes set by a timer) */
+.bot.is-blink .bot-eyes i {
+  transform: scaleY(0.1);
+  transition-duration: 0.09s;
+}
+.bot.is-nod .bot-in,
+.guide-bot:hover .bot[data-state="idle"]:not(.is-yes):not(.is-hm) .bot-in {
+  animation: botNod 1s var(--ease) 1;
+}
+.bot.is-nod .bot-antenna,
+.guide-bot:hover .bot[data-state="idle"]:not(.is-yes):not(.is-hm) .bot-antenna {
+  animation: botWhip 1s var(--ease) 1;
+}
+.guide-bot:hover .bot[data-state="idle"] .bot-eyes i {
+  transform: scaleY(1.12);
+}
+@keyframes botNod {
+  30% {
+    transform: rotate(-9deg);
+  }
+  62% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes botWhip {
+  30% {
+    transform: rotate(14deg);
+  }
+  62% {
+    transform: rotate(-10deg);
+  }
+  84% {
+    transform: rotate(4deg);
+  }
+}
+/* listening: the visitor is writing. Eyes wide and turned down to the field, ears up */
+.bot[data-state="listen"] .bot-eyes {
+  translate: 0 8%;
+}
+.bot[data-state="listen"] .bot-eyes i {
+  transform: scale(1.1, 1.14);
+}
+.bot[data-state="listen"] .bot-ear {
+  transform: scaleY(1.25);
+}
+.bot[data-state="listen"] .bot-antenna {
+  transform: rotate(-8deg);
+}
+/* searching: the eyes narrow and scan (their stops come from VoltBot.js), the antenna pings */
+.bot[data-state="think"] .bot-eyes {
+  translate: 0 -6%;
+}
+.bot[data-state="think"] .bot-eyes i {
+  transform: scaleY(0.3);
+}
+.bot[data-state="think"] .bot-antenna i::after {
+  animation: botPing 0.9s var(--ease) infinite;
+}
+@keyframes botPing {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+/* speaking: the eyes soften, the mouth takes a new shape every beat */
+.bot[data-state="speak"] .bot-eyes i {
+  transform: scaleY(0.8);
+}
+.bot[data-state="speak"] .bot-mouth i {
+  transition: transform 0.13s cubic-bezier(0.33, 0, 0.67, 1);
+}
+/* the answer is out: a small hop and a pleased squint */
+.bot.is-yes .bot-in {
+  animation: botHop 0.6s var(--ease) 1;
+}
+.bot.is-yes .bot-eyes i {
+  transform: scaleY(0.45);
+}
+@keyframes botHop {
+  35% {
+    transform: translateY(-9%);
+  }
+  70% {
+    transform: translateY(2%);
+  }
+}
+/* it could not answer: the head tips to one side and the antenna droops, then both recover */
+.bot.is-hm .bot-in {
+  transform: rotate(11deg);
+}
+.bot.is-hm .bot-antenna {
+  transform: rotate(-24deg);
+}
+.bot.is-hm .bot-eyes i:first-child {
+  transform: scaleY(0.6);
+}
+/* the footer: one last nod when it comes into view */
+.foot.is-seen .foot-bot .bot-in {
+  animation: botNod 1s var(--ease) 0.3s 2;
+}
+/* an answer arriving word by word */
+.typed-w {
+  animation: typedIn 0.28s var(--ease) both;
+}
+@keyframes typedIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot-in,
+  .bot-antenna,
+  .bot-antenna i::after,
+  .bot-ear,
+  .bot-eyes,
+  .bot-eyes i,
+  .bot-mouth i,
+  .typed-w {
+    animation: none !important;
+    transition: none;
+  }
+}
+
+/* where the robot sits */
+.volt-bot {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.volt-ava {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.volt-ava .bot-head {
+  border-width: 1.5px;
+  box-shadow: 0 0 0 1px var(--bot-ink);
+}
+.volt-ava .bot-antenna i,
+.guide.is-docked .bot-antenna i {
+  border-width: 1px;
+}
+.guide-bot {
+  width: 68px;
+  height: 68px;
+}
+.guide-bot .bot-head {
+  box-shadow:
+    0 0 0 1.5px var(--bot-ink),
+    4px 4px 0 rgba(18, 18, 15, 0.25);
+}
+.guide-bot .bot {
+  transition: scale 0.3s var(--ease);
+}
+.guide-bot:hover .bot {
+  scale: 1.05;
+}
+.guide-bot:active .bot {
+  scale: 0.96;
+}
+.guide-bot:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+.guide.is-open .guide-bot {
+  animation-play-state: paused;
+}
+
+/* =====================================================================
+   VOLT, THE PAGE ASSISTANT — the panel that follows the visitor: where
+   they are, what is worth asking there, the answer in place, and a field
+   for their own question. The tour is the quiet last row
+   ===================================================================== */
+.guide-bubble.va {
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  max-width: calc(100vw - 120px);
+  max-height: min(560px, calc(100vh - 140px));
+  margin-bottom: 12px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 6px 6px 0 var(--accent-fill);
+}
+.va-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--card-border);
+}
+.va-tag {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.va-tag strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+.va-tag span {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: guideLine 0.5s var(--ease) both;
+}
+.va-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  transition:
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+.va-icon:hover {
+  background: var(--card-bg);
+  color: var(--text-primary);
+}
+.va-icon:focus-visible,
+.va-send:focus-visible,
+.va-tour:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+}
+.va-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.va-body .guide-line {
+  margin: 0;
+  line-height: 20px;
+}
+.va-q {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+.va-a {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 20px;
+  color: var(--text-primary);
+}
+.va-body .volt-proof {
+  margin-top: 12px;
+}
+.va-chips {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 12px;
+  animation: guideLine 0.5s var(--ease) both;
+}
+.va-form {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 12px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  background: var(--bg-primary);
+  transition: border-color 0.3s var(--ease);
+}
+.va-form:focus-within {
+  border-color: var(--text-primary);
+}
+.va-form input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+}
+.va-form input::placeholder {
+  color: var(--text-muted);
+}
+.va-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--on-accent);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  transition:
+    opacity 0.3s var(--ease),
+    scale 0.3s var(--ease);
+}
+.va-send:disabled {
+  opacity: 0.35;
+}
+.va-send:active {
+  scale: 0.96;
+}
+.va-tour {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-top: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+  transition: color 0.3s var(--ease);
+}
+.va-tour span {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.va-tour svg {
+  margin-left: auto;
+  transition: translate 0.3s var(--ease);
+}
+.va-tour:hover {
+  color: var(--text-primary);
+}
+.va-tour:hover svg {
+  translate: 2px 0;
+}
+
+/* the introduction: a plain tag now, there is no hand to hold a sign */
+.guide-sign {
+  border-radius: 12px 12px 4px 12px;
+  text-align: left;
+  transform: translateY(8px) scale(0.96);
+  transform-origin: right bottom;
+}
+.guide-sign::after {
+  display: none;
+}
+.guide.is-greet .guide-sign {
+  animation: none;
+}
+@media (min-width: 992px) {
+  .guide-sign {
+    right: 0;
+    bottom: 84px;
+  }
+}
+@media (max-width: 991px) {
+  .guide {
+    bottom: calc(17px + env(safe-area-inset-bottom, 0px) + var(--kb, 0px));
+  }
+  .guide-bot {
+    width: 44px;
+    height: 44px;
+  }
+  .guide.is-docked .guide-bot .bot-head {
+    box-shadow: 0 0 0 1.5px var(--bot-ink);
+  }
+  .guide-bubble.va {
+    width: calc(var(--dock-w) - 10px);
+    max-width: none;
+    max-height: calc(100vh - 176px - var(--kb, 0px));
+    max-height: calc(100dvh - 176px - var(--kb, 0px));
+    margin: 0 0 16px;
+    border-radius: 16px;
+  }
+  .va-icon,
+  .va-send {
+    width: 40px;
+    height: 40px;
+  }
+  .va-form input {
+    height: 40px;
+    /* 16px keeps iOS from zooming the page when the field is focused */
+    font-size: 1rem;
+  }
+  .va-tour {
+    min-height: 44px;
+  }
+  .guide-sign {
+    border-radius: 12px;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .va-tag span,
+  .va-chips {
+    animation: none;
+  }
+}
+
+/* =====================================================================
+   VOLT'S SUGGESTION — the tag beside the robot is a button: the
+   introduction first, then one fitting question for the place on screen
+   ===================================================================== */
+.guide-sign {
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.5s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+.guide.is-greet .guide-sign {
+  pointer-events: auto;
+}
+.guide-sign:hover {
+  box-shadow: 5px 5px 0 var(--text-primary);
+}
+.guide-sign:active {
+  scale: 0.98;
+}
+.guide-sign:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+.guide-sign.is-ask {
+  max-width: min(280px, calc(100vw - 32px));
+  white-space: normal;
+  text-align: left;
+}
+.guide-sign.is-ask span {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.guide-sign.is-ask strong {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+/* an answer still arriving can be tapped to show all of it */
+.va-body[aria-busy="true"] .va-a,
+.volt.is-typing .volt-row:last-child .volt-msg p {
+  cursor: pointer;
 }

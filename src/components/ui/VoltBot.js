@@ -1,46 +1,115 @@
-import React, { useEffect, useRef } from "react";
+import React, { memo, useEffect, useRef } from "react";
 
-/** Volt, the little robot: one drawing shared by the hero console and the page guide. */
-function VoltBot() {
+/**
+ * Volt, the robot: a dark head, two eyes that follow the pointer, and a voice
+ * line for a mouth. One drawing shared by the hero console, the page
+ * assistant and the footer.
+ *
+ * state   what it is doing, for as long as it does it
+ *   idle    it blinks, and tilts its head once in a while
+ *   listen  the visitor is writing: eyes wide, turned to the field
+ *   think   the eyes narrow and scan, the antenna pings
+ *   speak   the mouth moves like a voice
+ * cue     a one-off reaction, written "kind:any-changing-value"
+ *   nod     it was just opened
+ *   yes     it finished an answer
+ *   hm      it could not answer and is handing the question on
+ *
+ * Nothing here loops in CSS. The moving parts are transitions toward values
+ * this component sets (a new mouth shape every beat, the eyes' next stop),
+ * so changing state mid-move always eases from where things are: no snap.
+ * It writes to the DOM directly and never re-renders to animate.
+ */
+const HOLD = { nod: 1000, yes: 700, hm: 1500 };
+const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function VoltBot({ state = "idle", cue = "" }) {
   const ref = useRef(null);
 
-  // blink on a timer instead of an endless CSS animation: animating a shape
-  // inside an SVG makes the browser redo style and layout on every frame
+  // the looping part of a state: speaking and searching
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    let open = 0;
-    const every = setInterval(() => {
-      const el = ref.current;
-      if (!el || document.hidden) return;
-      el.classList.add("is-blink");
-      open = setTimeout(() => el.classList.remove("is-blink"), 140);
-    }, 4400 + Math.random() * 1200);
+    const el = ref.current;
+    if (!el || still() || (state !== "speak" && state !== "think")) return undefined;
+    const bars = el.querySelectorAll(".bot-mouth i");
+    const eyes = el.querySelector(".bot-eyes");
+    let side = 1;
+    const beat =
+      state === "speak"
+        ? () => bars.forEach((b) => b.style.setProperty("--h", (0.22 + Math.random() * 0.78).toFixed(2)))
+        : () => {
+            side = -side;
+            eyes.style.setProperty("--sx", `${side * 10}%`);
+            // the hum leans to the side the eyes are on
+            const left = side < 0;
+            bars.forEach((b, i) => b.style.setProperty("--h", (i < 2 ? left : !left) ? "0.55" : "0.2"));
+          };
+    beat();
+    const every = setInterval(beat, state === "speak" ? 130 : 480);
     return () => {
       clearInterval(every);
-      clearTimeout(open);
+      // back to the resting shape set in the stylesheet, eased by its transition
+      bars.forEach((b) => b.style.removeProperty("--h"));
+      eyes.style.removeProperty("--sx");
     };
-  }, []);
+  }, [state]);
+
+  // at rest: a blink, and every third time a tilt of the head
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || still() || (state !== "idle" && state !== "listen")) return undefined;
+    let off = 0;
+    let n = 0;
+    const every = setInterval(() => {
+      if (document.hidden) return;
+      n += 1;
+      const move = state === "idle" && n % 3 === 0 ? "is-nod" : "is-blink";
+      el.classList.add(move);
+      off = setTimeout(() => el.classList.remove(move), move === "is-nod" ? HOLD.nod : 140);
+    }, 3600 + Math.random() * 1200);
+    return () => {
+      clearInterval(every);
+      clearTimeout(off);
+      el.classList.remove("is-blink");
+    };
+  }, [state]);
+
+  // one-off reactions
+  useEffect(() => {
+    const el = ref.current;
+    const kind = cue.split(":")[0];
+    if (!el || !HOLD[kind] || still()) return undefined;
+    const cls = `is-${kind}`;
+    el.classList.remove("is-nod", "is-yes", "is-hm");
+    // restart the move if the same reaction is asked for twice in a row
+    void el.offsetWidth;
+    el.classList.add(cls);
+    const off = setTimeout(() => el.classList.remove(cls), HOLD[kind]);
+    return () => clearTimeout(off);
+  }, [cue]);
 
   return (
-    <svg ref={ref} viewBox="0 0 76 76" aria-hidden="true" focusable="false">
-      <path className="guide-ink-line guide-out-line" d="M34 14V6" />
-      <circle className="guide-antenna" cx="34" cy="5" r="3.5" />
-      <rect className="guide-ink guide-out" x="5" y="30" width="7" height="13" rx="2.5" />
-      <rect className="guide-ink guide-out" x="56" y="30" width="7" height="13" rx="2.5" />
-      <rect className="guide-ink guide-out" x="21" y="55" width="26" height="14" rx="5" />
-      <g className="guide-arm">
-        <path className="guide-ink-line guide-out-line guide-arm-line" d="M47 62L58 52" />
-        <circle className="guide-hand" cx="60" cy="50" r="4" />
-      </g>
-      <rect className="guide-head" x="11" y="14" width="46" height="42" rx="11" />
-      <rect className="guide-ink" x="17" y="22" width="34" height="22" rx="8" />
-      <g className="guide-eyes">
-        <circle className="guide-eye" cx="27" cy="33" r="4.2" />
-        <circle className="guide-eye" cx="41" cy="33" r="4.2" />
-      </g>
-      <path className="guide-ink-line" d="M29 49q5 3.5 10 0" />
-    </svg>
+    <span className="bot" data-state={state} ref={ref} aria-hidden="true">
+      <span className="bot-in">
+        <span className="bot-antenna">
+          <i />
+        </span>
+        <span className="bot-ear" />
+        <span className="bot-ear" />
+        <span className="bot-head">
+          <span className="bot-eyes">
+            <i />
+            <i />
+          </span>
+          <span className="bot-mouth">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        </span>
+      </span>
+    </span>
   );
 }
 
-export default VoltBot;
+export default memo(VoltBot);

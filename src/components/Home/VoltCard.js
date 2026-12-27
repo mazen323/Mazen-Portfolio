@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { FiActivity, FiArrowUp, FiDownload, FiLayers, FiMail, FiPackage, FiRotateCcw, FiUser, FiZap } from "react-icons/fi";
 import { FiCornerDownRight, FiArrowRight, FiArrowUpRight } from "../ui/Dir";
 import VoltBot from "../ui/VoltBot";
+import Typed from "../ui/Typed";
 import { CASE_STUDIES, PROFILE, lhLabel } from "../../data/profile";
 import useLiveVitals, { VITAL_FORMAT } from "../../hooks/useLiveVitals";
 import { FIRST, PERF, STARTERS, respond, short, tellMe } from "./voltBrain";
@@ -19,7 +20,7 @@ function jump(id) {
 }
 
 /** What Volt shows under an answer: real data, once the sentence is finished. */
-function Proof({ proof, vitals, onAsk }) {
+export function Proof({ proof, vitals, onAsk }) {
   const { type } = proof;
   if (type === "chips")
     return (
@@ -158,56 +159,50 @@ function Proof({ proof, vitals, onAsk }) {
 
 /**
  * "Ask Volt": the hero's assistant. The visitor asks in their own words (or
- * taps a suggestion) and the robot types an answer built from profile.js.
+ * taps a suggestion) and Volt types an answer built from profile.js.
  * Nothing here runs on a timer: it only speaks when it is spoken to.
+ * The word-by-word writing lives in <Typed>, so this card re-renders when
+ * the phase changes, not on every word.
  */
 function VoltCard() {
   const [msgs, setMsgs] = useState([]);
-  const [typed, setTyped] = useState(0);
+  // what Volt is doing with the newest answer: "think", "speak", then "idle"
+  const [phase, setPhase] = useState("idle");
+  const [cue, setCue] = useState("");
   const [draft, setDraft] = useState("");
+  const [writing, setWriting] = useState(false);
   const ctxRef = useRef({});
   const threadRef = useRef(null);
   const botRef = useRef(null);
+  const skipRef = useRef(null);
   const vitals = useLiveVitals();
   const last = msgs[msgs.length - 1];
-  const done = !last || typed >= last.text.length;
+  const lastRef = useRef(last);
+  lastRef.current = last;
+  const done = !last || phase === "idle";
   const started = msgs.length > 0;
 
-  // type the newest reply out, after a short beat of "thinking"
-  useEffect(() => {
-    if (!msgs.length) return undefined;
-    const total = msgs[msgs.length - 1].text.length;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTyped(total);
-      return undefined;
-    }
-    setTyped(0);
-    let tick = 0;
-    const wait = setTimeout(() => {
-      tick = setInterval(() => {
-        setTyped((n) => {
-          if (n + 3 >= total) clearInterval(tick);
-          return Math.min(total, n + 3);
-        });
-      }, 24);
-    }, 520);
-    return () => {
-      clearTimeout(wait);
-      clearInterval(tick);
-    };
-  }, [msgs]);
-
   // keep the newest line in view (scrolls the thread only, never the page)
-  useEffect(() => {
+  const follow_ = useCallback(() => {
     const el = threadRef.current;
-    el.scrollTop = el.scrollHeight;
-  }, [msgs, typed]);
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
+  useEffect(follow_, [msgs, phase, follow_]);
+
+  // the answer is out: a pleased hop, or a tilt of the head when it had to pass the question on
+  const onPhase = useCallback((p) => {
+    setPhase(p);
+    const m = lastRef.current;
+    if (p === "idle" && m) setCue(`${m.proof && m.proof.type === "send" ? "hm" : "yes"}:${m.id}`);
+  }, []);
 
   // one path for typed questions and tapped suggestions alike
   const ask = (input) => {
     const said = input.text || input.say || input.label;
     const reply = respond(input.to ? { to: input.to, text: said } : { text: said }, ctxRef.current);
     ctxRef.current = reply.ctx;
+    // set with the message, so the new answer never shows as finished for a frame
+    setPhase("think");
     setMsgs((m) => [
       ...m,
       { from: "me", id: `q${m.length}`, text: said },
@@ -224,6 +219,7 @@ function VoltCard() {
   const reset = () => {
     ctxRef.current = {};
     setMsgs([]);
+    setPhase("idle");
     setDraft("");
   };
 
@@ -244,10 +240,9 @@ function VoltCard() {
   return (
     <div className={`volt ${done ? "is-done" : "is-typing"}`} onPointerMove={onMove} onPointerLeave={onLeave}>
       <div className="volt-head">
-        {/* re-keyed so Volt waves at every new question */}
-        <span className="volt-bot" ref={botRef}>
-          <span className="volt-bot-in" key={msgs.length}>
-            <VoltBot />
+                <span className="volt-bot" ref={botRef}>
+          <span className="volt-bot-in">
+            <VoltBot state={!done ? phase : writing && draft ? "listen" : "idle"} cue={cue} />
           </span>
         </span>
         <span className="volt-id">
@@ -304,21 +299,9 @@ function VoltCard() {
                 <VoltBot />
               </span>
               <div className={`volt-msg volt-msg--volt ${full ? "is-full" : ""}`}>
-                <p>
-                  {/* the whole sentence for screen readers, the typed part for the eye */}
-                  <span className="volt-sr">{m.text}</span>
-                  <span aria-hidden="true">
-                    {live && typed === 0 ? (
-                      <span className="volt-dots">
-                        <i />
-                        <i />
-                        <i />
-                      </span>
-                    ) : (
-                      m.text.slice(0, live ? typed : m.text.length)
-                    )}
-                    {live && typed > 0 && !done && <span className="volt-caret" />}
-                  </span>
+                {/* a tap on an answer that is still arriving shows all of it */}
+                <p onClick={live && !done ? () => skipRef.current && skipRef.current() : undefined}>
+                  {live ? <Typed key={m.id} text={m.text} onPhase={onPhase} onTick={follow_} skipRef={skipRef} /> : m.text}
                 </p>
                 {m.proof && full && (
                   <div className="volt-proof">
@@ -350,9 +333,11 @@ function VoltCard() {
           <input
             id="volt-input"
             type="text"
-            dir="auto"
+            dir={draft ? "auto" : undefined}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            onFocus={() => setWriting(true)}
+            onBlur={() => setWriting(false)}
             placeholder={started ? L("Ask a follow-up…", "اسأل سؤالًا آخر…") : L(`Ask anything about ${FIRST}…`, `اسأل أي شيء عن ${FIRST}…`)}
             autoComplete="off"
             maxLength={160}
