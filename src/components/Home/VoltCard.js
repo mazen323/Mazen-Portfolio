@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { FiActivity, FiArrowUp, FiDownload, FiLayers, FiMail, FiPackage, FiRotateCcw, FiUser, FiZap } from "react-icons/fi";
+import { FiActivity, FiDownload, FiMessageCircle, FiSend, FiLayers, FiMail, FiPackage, FiRotateCcw, FiUser, FiZap } from "react-icons/fi";
 import { FiCornerDownRight, FiArrowRight, FiArrowUpRight } from "../ui/Dir";
 import VoltBot from "../ui/VoltBot";
 import Typed from "../ui/Typed";
@@ -197,6 +197,10 @@ function VoltCard() {
   const [writing, setWriting] = useState(false);
   // the field has been touched once: the invitations (typed examples, the ring) stop
   const [used, setUsed] = useState(false);
+  // the greeting is written out the first time the window is seen, the way a
+  // chat opens: "wait" (not seen yet), then "think" / "speak", then "idle"
+  const [hello, setHello] = useState("wait");
+  const cardRef = useRef(null);
   const inputRef = useRef(null);
   const formRef = useRef(null);
   const ctxRef = useRef({});
@@ -216,6 +220,23 @@ function VoltCard() {
     if (el) el.scrollTop = el.scrollHeight;
   }, []);
   useEffect(follow_, [msgs, phase, follow_]);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) {
+      setHello("idle");
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        setHello((h) => (h === "wait" ? "think" : h));
+      },
+      { threshold: 0.3 }
+    );
+    io.observe(cardRef.current);
+    return () => io.disconnect();
+  }, []);
 
   // the answer is out, and Volt reacts to what kind it was: a pleased hop, a shake of
   // the head for something outside its job, a tilt when it had to ask or pass it on
@@ -274,19 +295,27 @@ function VoltCard() {
   };
 
   const follow = (last && last.follow) || [];
+  // Volt is still saying hello (and nobody has cut in with a question)
+  const greeting = !started && hello !== "idle";
+  const typing = !done || (greeting && hello !== "wait");
 
   return (
-    <div className={`volt ${done ? "is-done" : "is-typing"} ${used || started ? "is-used" : ""}`} onPointerMove={onMove} onPointerLeave={onLeave}>
+    <div
+      className={`volt ${done ? "is-done" : "is-typing"} ${used || started ? "is-used" : ""} ${greeting ? "is-greeting" : ""}`}
+      ref={cardRef}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+    >
       <div className="volt-head">
                 <span className="volt-bot" ref={botRef}>
           <span className="volt-bot-in">
-            <VoltBot state={!done ? phase : writing && draft ? "listen" : "idle"} cue={cue} />
+            <VoltBot state={!done ? phase : greeting && hello !== "wait" ? hello : writing && draft ? "listen" : "idle"} cue={cue} />
           </span>
         </span>
         <span className="volt-id">
           <strong>Volt</strong>
           <span>
-            <span className="volt-on" aria-hidden="true" /> {done ? L("Online · ask me anything", "متصل · اسألني أي شيء") : L("Typing…", "يكتب…")}
+            <span className="volt-on" aria-hidden="true" /> {typing ? L("Typing…", "يكتب…") : L("Online · ask me anything", "متصل · اسألني أي شيء")}
           </span>
         </span>
         {!started && <span className="volt-live">{L("Live chat", "محادثة مباشرة")}</span>}
@@ -302,7 +331,19 @@ function VoltCard() {
             <VoltBot />
           </span>
           <div className="volt-msg volt-msg--volt is-full">
-            <p>{HELLO}</p>
+            <p>
+              {hello === "idle" ? (
+                HELLO
+              ) : hello === "wait" ? (
+                <span className="volt-dots" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              ) : (
+                <Typed text={HELLO} onPhase={setHello} onTick={started ? undefined : follow_} />
+              )}
+            </p>
           </div>
         </div>
         {!started && (
@@ -366,6 +407,7 @@ function VoltCard() {
           </div>
         )}
         <form className="volt-form" onSubmit={send} ref={formRef}>
+          <FiMessageCircle className="volt-form-ico" aria-hidden="true" />
           <label className="volt-sr" htmlFor="volt-input">
             {L(`Ask Volt about ${FIRST}`, `اسأل Volt عن ${FIRST}`)}
           </label>
@@ -389,9 +431,18 @@ function VoltCard() {
           {/* until the field is touched it types example questions to itself */}
           {!used && !started && !draft && <GhostPrompt lines={EXAMPLES} />}
           <button type="submit" className="volt-send" aria-label={L("Send", "إرسال")}>
-            <FiArrowUp aria-hidden="true" />
+            <FiSend aria-hidden="true" />
           </button>
         </form>
+        {/* says in words what the field is for, until the first message is out */}
+        {!started && (
+          <p className="volt-hint">
+            <span className="volt-hint-key">
+              <kbd>Enter</kbd> {L("to send", "للإرسال")}
+            </span>
+            <span>{L("Volt replies right here", "يرد Volt هنا مباشرة")}</span>
+          </p>
+        )}
       </div>
     </div>
   );

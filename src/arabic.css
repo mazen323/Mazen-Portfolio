@@ -156,3 +156,7 @@ html[lang="ar"] {
   font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
   font-size: 0.75rem;
 }
+
+/* the chat's hint line and the paper plane, in Arabic */
+[dir="rtl"] .volt-hint { font-family: "IBM Plex Sans Arabic", var(--font-body); font-size: 0.75rem; }
+[dir="rtl"] .volt-send svg { transform: scaleX(-1); translate: 1px 1px; }

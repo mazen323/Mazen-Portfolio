@@ -10066,3 +10066,122 @@ body::after {
   outline-offset: 3px;
   border-radius: 2px;
 }
+
+
+/* ============================================================
+   VOLT CHAT, READS AS A CONVERSATION
+   Volt writes its greeting when the window is first seen, the
+   starters wait for it, and the field is dressed as a message
+   box: a speech mark in front, a paper plane to send, and one
+   line underneath that says where the reply will appear.
+   ============================================================ */
+.volt.is-greeting .volt-label {
+  opacity: 0;
+}
+
+.volt-label {
+  transition: opacity 0.3s var(--ease);
+}
+
+.volt.is-greeting .volt-tile {
+  animation-play-state: paused;
+}
+
+.volt-form-ico {
+  flex: none;
+  font-size: 1rem;
+  color: var(--text-muted);
+  transition: color 0.3s var(--ease);
+}
+
+.volt-form:focus-within .volt-form-ico {
+  color: var(--text-primary);
+}
+
+.volt-ghost {
+  left: 36px;
+  max-width: calc(100% - 92px);
+}
+
+:where([dir="rtl"]) .volt-ghost {
+  left: auto;
+  right: 36px;
+}
+
+.volt-send svg {
+  translate: -1px 1px;
+}
+
+.volt-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 16px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.volt-hint > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.volt-hint kbd {
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid var(--card-border);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font: inherit;
+  box-shadow: none;
+}
+
+@media (hover: none) {
+  .volt-hint-key {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .volt-ghost {
+    left: 36px;
+    max-width: calc(100% - 100px);
+  }
+
+  :where([dir="rtl"]) .volt-ghost {
+    left: auto;
+    right: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .volt.is-greeting .volt-tile {
+    animation-play-state: running;
+  }
+}
+/* the hint never widens the window: it gives way on narrow phones */
+.volt-ask {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.volt-hint {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.volt-hint > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 360px) {
+  .volt-hint-key {
+    display: none !important;
+  }
+}
