@@ -3,10 +3,11 @@ import { FiActivity, FiArrowUp, FiDownload, FiLayers, FiMail, FiPackage, FiRotat
 import { FiCornerDownRight, FiArrowRight, FiArrowUpRight } from "../ui/Dir";
 import VoltBot from "../ui/VoltBot";
 import Typed from "../ui/Typed";
+import GhostPrompt from "../ui/GhostPrompt";
 import { CASE_STUDIES, PROFILE, lhLabel } from "../../data/profile";
 import useLiveVitals, { VITAL_FORMAT } from "../../hooks/useLiveVitals";
-import { FIRST, PERF, STARTERS, respond, short, tellMe } from "./voltBrain";
-import { L } from "../../i18n";
+import { EXAMPLES, FIRST, PERF, STARTERS, respond, short, tellMe } from "./voltBrain";
+import { L, RTL, switchLang } from "../../i18n";
 
 const ICONS = { user: FiUser, package: FiPackage, zap: FiZap, layers: FiLayers, activity: FiActivity, mail: FiMail };
 const HELLO = L(
@@ -19,9 +20,32 @@ function jump(id) {
   if (el) el.scrollIntoView({ behavior: "smooth", block: id.startsWith("case-") ? "center" : "start" });
 }
 
+/** Under an answer to a message written in the page's other language. */
+function OtherLanguage() {
+  return (
+    <p className="volt-lang" dir={RTL ? "ltr" : "rtl"} lang={RTL ? "en" : "ar"}>
+      <span>{RTL ? "I answer in Arabic on this page." : "أجيب بالإنجليزية في هذه الصفحة."}</span>
+      <button type="button" onClick={() => switchLang()}>
+        {RTL ? "Open the English version" : "افتح النسخة العربية"}
+      </button>
+    </p>
+  );
+}
+
 /** What Volt shows under an answer: real data, once the sentence is finished. */
-export function Proof({ proof, vitals, onAsk }) {
+export function Proof(props) {
+  if (!props.proof.lang) return <ProofBody {...props} />;
+  return (
+    <>
+      <ProofBody {...props} />
+      <OtherLanguage />
+    </>
+  );
+}
+
+function ProofBody({ proof, vitals, onAsk }) {
   const { type } = proof;
+  if (type === "none") return null;
   if (type === "chips")
     return (
       <ul className={`volt-chips ${proof.mono ? "volt-chips--mono" : ""}`}>
@@ -171,6 +195,10 @@ function VoltCard() {
   const [cue, setCue] = useState("");
   const [draft, setDraft] = useState("");
   const [writing, setWriting] = useState(false);
+  // the field has been touched once: the invitations (typed examples, the ring) stop
+  const [used, setUsed] = useState(false);
+  const inputRef = useRef(null);
+  const formRef = useRef(null);
   const ctxRef = useRef({});
   const threadRef = useRef(null);
   const botRef = useRef(null);
@@ -189,11 +217,12 @@ function VoltCard() {
   }, []);
   useEffect(follow_, [msgs, phase, follow_]);
 
-  // the answer is out: a pleased hop, or a tilt of the head when it had to pass the question on
+  // the answer is out, and Volt reacts to what kind it was: a pleased hop, a shake of
+  // the head for something outside its job, a tilt when it had to ask or pass it on
   const onPhase = useCallback((p) => {
     setPhase(p);
     const m = lastRef.current;
-    if (p === "idle" && m) setCue(`${m.proof && m.proof.type === "send" ? "hm" : "yes"}:${m.id}`);
+    if (p === "idle" && m) setCue(`${m.mood || "yes"}:${m.id}`);
   }, []);
 
   // one path for typed questions and tapped suggestions alike
@@ -206,13 +235,22 @@ function VoltCard() {
     setMsgs((m) => [
       ...m,
       { from: "me", id: `q${m.length}`, text: said },
-      { from: "volt", id: `a${m.length}`, text: reply.text, proof: reply.proof, follow: reply.follow },
+      { from: "volt", id: `a${m.length}`, text: reply.text, proof: reply.proof, follow: reply.follow, mood: reply.mood, kind: reply.kind },
     ]);
   };
   const send = (e) => {
     e.preventDefault();
     const said = draft.trim();
-    if (!said) return;
+    // nothing written yet: point at the field instead of doing nothing
+    if (!said) {
+      const form = formRef.current;
+      form.classList.remove("is-nope");
+      // restart the shake if it is asked for twice in a row
+      void form.offsetWidth;
+      form.classList.add("is-nope");
+      inputRef.current.focus();
+      return;
+    }
     ask({ text: said });
     setDraft("");
   };
@@ -238,7 +276,7 @@ function VoltCard() {
   const follow = (last && last.follow) || [];
 
   return (
-    <div className={`volt ${done ? "is-done" : "is-typing"}`} onPointerMove={onMove} onPointerLeave={onLeave}>
+    <div className={`volt ${done ? "is-done" : "is-typing"} ${used || started ? "is-used" : ""}`} onPointerMove={onMove} onPointerLeave={onLeave}>
       <div className="volt-head">
                 <span className="volt-bot" ref={botRef}>
           <span className="volt-bot-in">
@@ -248,9 +286,10 @@ function VoltCard() {
         <span className="volt-id">
           <strong>Volt</strong>
           <span>
-            <span className="volt-on" aria-hidden="true" /> {done ? L(`Online · ${FIRST}'s portfolio guide`, `متصل · مرشد موقع ${FIRST}`) : L("Typing…", "يكتب…")}
+            <span className="volt-on" aria-hidden="true" /> {done ? L("Online · ask me anything", "متصل · اسألني أي شيء") : L("Typing…", "يكتب…")}
           </span>
         </span>
+        {!started && <span className="volt-live">{L("Live chat", "محادثة مباشرة")}</span>}
         <button type="button" className="volt-reset" onClick={reset} disabled={!started} aria-label={L("Start a new chat", "بدء محادثة جديدة")}>
           <FiRotateCcw aria-hidden="true" />
         </button>
@@ -268,7 +307,7 @@ function VoltCard() {
         </div>
         {!started && (
           <div className="volt-start">
-            <span className="volt-label">{L("Start with a question", "ابدأ بسؤال")}</span>
+            <span className="volt-label">{L("Tap a question, or type your own below", "اختر سؤالًا، أو اكتب سؤالك في الأسفل")}</span>
             <div className="volt-tiles" role="group" aria-label={L("Suggested questions", "أسئلة مقترحة")}>
               {STARTERS.map((s) => {
                 const Icon = ICONS[s.icon];
@@ -294,7 +333,7 @@ function VoltCard() {
               </p>
             );
           return (
-            <div className="volt-row" key={m.id}>
+            <div className="volt-row" key={m.id} data-kind={m.kind}>
               <span className="volt-ava" aria-hidden="true">
                 <VoltBot />
               </span>
@@ -326,24 +365,30 @@ function VoltCard() {
             ))}
           </div>
         )}
-        <form className="volt-form" onSubmit={send}>
+        <form className="volt-form" onSubmit={send} ref={formRef}>
           <label className="volt-sr" htmlFor="volt-input">
             {L(`Ask Volt about ${FIRST}`, `اسأل Volt عن ${FIRST}`)}
           </label>
           <input
             id="volt-input"
+            ref={inputRef}
             type="text"
             dir={draft ? "auto" : undefined}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            onFocus={() => setWriting(true)}
+            onFocus={() => {
+              setWriting(true);
+              setUsed(true);
+            }}
             onBlur={() => setWriting(false)}
-            placeholder={started ? L("Ask a follow-up…", "اسأل سؤالًا آخر…") : L(`Ask anything about ${FIRST}…`, `اسأل أي شيء عن ${FIRST}…`)}
+            placeholder={started ? L("Ask a follow-up…", "اسأل سؤالًا آخر…") : used ? L(`Ask anything about ${FIRST}…`, `اسأل أي شيء عن ${FIRST}…`) : ""}
             autoComplete="off"
             maxLength={160}
             enterKeyHint="send"
           />
-          <button type="submit" className="volt-send" disabled={!draft.trim()} aria-label={L("Send", "إرسال")}>
+          {/* until the field is touched it types example questions to itself */}
+          {!used && !started && !draft && <GhostPrompt lines={EXAMPLES} />}
+          <button type="submit" className="volt-send" aria-label={L("Send", "إرسال")}>
             <FiArrowUp aria-hidden="true" />
           </button>
         </form>

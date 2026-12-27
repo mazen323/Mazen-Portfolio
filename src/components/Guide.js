@@ -210,8 +210,8 @@ function Guide() {
     setPhase(p);
     const a = qaRef.current;
     if (p !== "idle" || !a) return;
-    // a pleased hop, or a tilt of the head when it had to pass the question on
-    setCue(`${a.proof && a.proof.type === "send" ? "hm" : "yes"}:${a.n}`);
+    // Volt reacts to the kind of answer: a hop, a shake of the head, or a tilt
+    setCue(`${a.mood || "yes"}:${a.n}`);
     const el = bodyRef.current;
     if (el && el.scrollHeight > el.clientHeight) el.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
@@ -291,7 +291,7 @@ function Guide() {
     ctxRef.current = reply.ctx;
     // set with the answer, so it never shows as finished for a frame
     setPhase("think");
-    setQa((was) => ({ n: was ? was.n + 1 : 1, q: said, text: reply.text, proof: reply.proof, follow: reply.follow || [] }));
+    setQa((was) => ({ n: was ? was.n + 1 : 1, q: said, text: reply.text, proof: reply.proof, follow: reply.follow || [], mood: reply.mood }));
   };
   const send = (e) => {
     e.preventDefault();

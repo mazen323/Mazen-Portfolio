@@ -13,14 +13,15 @@ import React, { memo, useEffect, useRef } from "react";
  * cue     a one-off reaction, written "kind:any-changing-value"
  *   nod     it was just opened
  *   yes     it finished an answer
- *   hm      it could not answer and is handing the question on
+ *   hm      it had to ask what was meant, or is handing the question on
+ *   no      the question is outside its job
  *
  * Nothing here loops in CSS. The moving parts are transitions toward values
  * this component sets (a new mouth shape every beat, the eyes' next stop),
  * so changing state mid-move always eases from where things are: no snap.
  * It writes to the DOM directly and never re-renders to animate.
  */
-const HOLD = { nod: 1000, yes: 700, hm: 1500 };
+const HOLD = { nod: 1000, yes: 700, hm: 1500, no: 800 };
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function VoltBot({ state = "idle", cue = "" }) {
@@ -79,7 +80,7 @@ function VoltBot({ state = "idle", cue = "" }) {
     const kind = cue.split(":")[0];
     if (!el || !HOLD[kind] || still()) return undefined;
     const cls = `is-${kind}`;
-    el.classList.remove("is-nod", "is-yes", "is-hm");
+    el.classList.remove("is-nod", "is-yes", "is-hm", "is-no");
     // restart the move if the same reaction is asked for twice in a row
     void el.offsetWidth;
     el.classList.add(cls);
