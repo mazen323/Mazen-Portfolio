@@ -36,7 +36,7 @@ export const PROFILE = {
   phone: "+20 102 069 3800",
   phoneHref: "tel:+201020693800",
   github: "https://github.com/mazen323",
-  linkedin: "https://www.linkedin.com/in/mazen-elbardan-364061250/",
+  linkedin: "https://www.linkedin.com/in/mazen-elbardan",
   company: "CrocoIT",
   summary: L(
     "Front-End Developer with 2+ years of experience building e-commerce and education applications with React.js, Next.js and Magento 2. I deliver Progressive Web Apps, server-side rendering and GraphQL/REST integrations with responsive, mobile-first design.",
