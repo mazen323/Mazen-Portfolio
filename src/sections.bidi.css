@@ -6724,6 +6724,14 @@ body:has(.mobile-menu.is-open) .guide {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* touch screens: the chat fills most of the screen, so a swipe that reaches
+   the end of the conversation (or has nothing to scroll) moves the page on
+   instead of stopping there */
+@media (max-width: 991px), (pointer: coarse) {
+  .volt-thread {
+    overscroll-behavior: auto;
+  }
+}
 /* the narrowest phones: a little less chrome so every label fits */
 @media (max-width: 380px) {
   .volt-thread {
