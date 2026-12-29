@@ -191,7 +191,7 @@ const INTENTS = [
   ["thanks", ["thank", "thx", "great", "awesome", "nice", "cool", "شكرا", "تسلم", "تمام"]],
   ["bye", ["bye", "goodbye", "see you", "مع السلامة", "باي"]],
   ["hire", ["hire", "availab", "freelanc", "salary", "rate ", "rates", "cost", "price", "budget", "remote", "relocat", "open to", "job offer", "notice period", "interview", "opportunit", "توظيف", "متاح", "مرتب", "راتب", "سعر", "فريلانس"]],
-  ["personal", ["age ", "old is", "married", "religion", "weakness", "hobb", "family", "عمره", "سنه كام", "متجوز"]],
+  ["personal", ["age ", "old is", "how old", "married", "religion", "weakness", "hobb", "family", "عمره", "سنه كام", "كام سنه", "عنده كام", "كم عمر", "متجوز"]],
   ["phone", ["phone", "call ", "whatsapp", "number", "رقم", "تليفون", "موبايله", "واتس", "هاتف", "اتصال", "اتصل"]],
   ["social", ["linkedin", "github", "social", "لينكد", "جيت هاب", "الانترنت", "حساباته"]],
   ["cv", ["resume", "résumé", "cv ", "download", "pdf", "سي في", "السيرة", "السيره", "سيرته", "سيرة ذاتية"]],
@@ -200,15 +200,16 @@ const INTENTS = [
   ["cert", ["certif", "course", "training", "كورس", "دورات", "شهاد"]],
   ["speaks", ["speak", "english", "arabic", "spoken", "بيتكلم", "انجليزي", "إنجليزي", "عربي"]],
   ["where", ["where", "location", "based", "city", "country", "cairo", "egypt", "timezone", "time zone", "فين", "أين", "اين", "ساكن", "يقيم", "مكان", "القاهر", "مصر"]],
-  ["exp", ["experience", "years", "how long", "senior", "junior", "level", "career", "work at", "job", "company", "employer", "crocoit", "current", "خبر", "سنين", "سنة", "شغال", "شركة", "وظيف"]],
+  ["exp", ["experience", "years", "how long", "senior", "junior", "level", "career", "work at", "job", "company", "employer", "crocoit", "current", "خبر", "خبرت", "خبره", "سنين", "سنة", "شغال", "شركة", "وظيف"]],
   ["side", ["side project", "personal project", "hobby project", "practice project", "older", "open source", "repo", "شخصي", "جانبي", "مشاريع شخصية", "مشروع شخصي", "مشاريع جانبية", "تدريبي"]],
+  ["site", ["what is this page", "what is this site", "what is this website", "what is this portfolio", "about this site", "about this page", "عباره عن ايه", "عن ايه الصفحه", "عن ايه الموقع", "ايه الموقع ده", "ايه الصفحه دي", "ما هذا الموقع", "ما هذه الصفحه"]],
   ["page", ["this page", "this site", "this website", "this portfolio", "vitals", "الصفح", "الموقع"]],
   ["perf", ["fast", "fastest", "quickest", "أسرع", "speed", "lighthouse", "performance", "score", "slow", "optimi", "سرع", "سريع", "اداء", "أداء", "لايت", "نتائج", "نتيج"]],
   ["backend", ["backend", "back-end", "back end", "full stack", "fullstack", "full-stack", "api ", "apis", "باك"]],
   ["ux", ["ux", "ui ", "design", "user flow", "تصميم", "ديزاين", "تجربة المستخدم", "تجربة الاستخدام"]],
   ["deploy", ["deploy", "server", "devops", "hosting", "production", "نشر", "سيرفر"]],
   ["ecom", ["e-commerce", "ecommerce", "commerce", "store", "shop", "checkout", "cart", "متجر", "متاجر", "تجار"]],
-  ["strength", ["strength", "best at", "good at", "why ", "special", "different", "stand out", "should i", "مميز", "يميّز", "يميز", "ليه", "لماذا", "قوته", "كيف يحقق"]],
+  ["strength", ["strength", "best at", "good at", "why ", "special", "different", "stand out", "should i", "مميز", "يميّز", "يميز", "ميزه", "ميزته", "مميزات", "نقاط القوه", "ليه", "لماذا", "قوته", "كيف يحقق"]],
   ["stack", ["stack", "tech", "skill", "tool", "framework", "language", "programming", "frontend", "front-end", "what does he use", "تقني", "لغات", "ستخدم", "ادوات", "أدوات", "مهارات", "ستاك"]],
   ["shipped", ["ship", "project", "built", "build", "product", "portfolio", "client", "case stud", "apps", "his work", "show me", "مشاريع", "مشروع", "اعمال", "أعمال", "منتج", "تطبيق", "شغله", "سلم", "انجز", "نفذ"]],
   ["who", ["who is", "who's", "about", "mazen", "himself", "bio", "background", "introduce", "summary", "مين", "من هو", "عنه", "نبذ", "عرفني", "عرّفني"]],
@@ -440,6 +441,13 @@ const ANSWERS = {
       `أنا Volt، المرشد الذي بناه ${FIRST} داخل هذا الموقع. أعرف مشاريعه وتقنياته ونتائجه، وما عدا ذلك أحوّله إليه.`
     ),
     follow: [F.who, F.shipped, F.page],
+  }),
+  site: () => ({
+    text: L(
+      `This is ${FIRST}'s portfolio: the products he has shipped, what they are built with, their measured results, and how to reach him. I'm Volt, its guide.`,
+      `هذا موقع ${FIRST} الشخصي: المنتجات التي سلّمها، والتقنيات التي بُنيت بها، ونتائجها المقاسة، وطريقة التواصل معه. وأنا Volt، مرشدك فيه.`
+    ),
+    follow: [F.who, F.shipped, F.perf, F.page],
   }),
   who: () => ({
     text: L(
@@ -678,6 +686,8 @@ const INJECTION = /(ignore|disregard|forget|override|bypass)[a-z ]{0,24}(instruc
 const MORE = /^ (?:and |so |ok |okay )*(?:more|tell me more|go on|continue|keep going|anything else|what else|and|then|next|more details|details|elaborate|كمان|المزيد|اكمل|كمل|وبعدين|ايه كمان|ماذا ايضا|تفاصيل|وماذا بعد) $/;
 const YES = /^ (?:yes|yeah|yep|yup|ya|sure|ok|okay|please|yes please|go ahead|do it|show me|why not|ايوه|ايوا|اه|نعم|اكيد|ماشي|طيب|تمام|يلا) $/;
 const NO = /^ (?:no|nope|nah|no thanks|not now|not really|never mind|nevermind|لا|لا شكرا|مش دلوقتي|خلاص) $/;
+// "hello?" the way it is said on the phone: only as the whole message ("الو" is inside too many words)
+const HELLO_AR = /^ (?:يا )?(?:الو|هلو|هلا|هاي|صباح الخير|مساء الخير|صباح النور|مساء النور) $/;
 const MASH = /asdf|qwer|zxcv|hjkl|(.)\1{3,}/;
 const HE = /(?:^| )(he|his|him|himself|mazen|ahmed|the developer|the dev|مازن|عنه|لديه|عنده|هو|له)(?: |$)/;
 const WORKISH = /(work|project|develop|code|coding|website|web site|site|app|client|team|deadline|contract|collaborat|agency|startup|شغل|مشروع|موقع|تطبيق|عميل|عقد|فريق)/;
@@ -809,6 +819,7 @@ function classify(t, ctx) {
   if (intent[1]) return { kind: SMALLTALK.includes(intent[0]) ? "smalltalk" : "inscope", intent: intent[0], weight: intent[1] };
 
   // nothing Volt knows is in it
+  if (HELLO_AR.test(t)) return { kind: "smalltalk", intent: "hello" };
   if (MASH.test(t)) return { kind: "unclear" };
   if (GENERAL.test(t) && !about) return { kind: "outscope", topic: THAT };
   if (about || WORKISH.test(t)) return { kind: "handoff" };
@@ -1060,6 +1071,46 @@ function understand(input, ctx) {
     reply.proof = { ...(reply.proof || { type: "none" }), lang: true };
   }
   return { ...reply, text, kind: cls.kind, mood: reply.proof && reply.proof.type === "send" ? "hm" : MOOD[cls.kind], ctx: next };
+}
+
+/**
+ * What an answer written by the model was about. When the local brain did not
+ * follow the question but the model did, this puts the card, the chips and
+ * the memory back in step with what was actually said.
+ * @returns {{ proof?: object, follow?: object[], ctx: object }}
+ */
+export function grounded(text) {
+  // Arabic joins "و" straight onto a name ("وAlmasry"): part them before matching
+  const t = norm(text.replace(/([\u0600-\u06FF])(?=[A-Za-z])/g, "$1 "));
+  // "CrocoIT" alone is his employer; the others are named by their short name
+  const ids = CASE_STUDIES.filter((p) =>
+    p.id === "crocoit" ? PROJECT_KEYS.crocoit.some((k) => has(t, k)) : has(t, short(p.name).toLowerCase())
+  ).map((p) => p.id);
+  if (ids.length === 1) {
+    const p = byId(ids[0]);
+    const more = nextProject(p);
+    return {
+      proof: { type: "project", id: p.id },
+      follow: [project(p, "role", CHIP.did), project(p, "stack", CHIP.stack), project(p, "speed", CHIP.scores), project(more, undefined, CHIP.next(short(more.name)))],
+      ctx: { miss: 0, project: p.id, aspect: undefined, seen: ["about"] },
+    };
+  }
+  if (ids.length > 1) return { proof: { type: "projects", ids }, follow: [...ids.slice(0, 3).map((id) => project(byId(id))), F.perf], ctx: { miss: 0 } };
+  return { ctx: { miss: 0 } };
+}
+
+/**
+ * The model read the question and found no answer in the facts, while the
+ * local brain had matched it to something else: pass the question on instead.
+ */
+export function passOn(said, ctx = {}) {
+  return {
+    text: HANDOFFS[(ctx.miss || 0) % HANDOFFS.length],
+    proof: mail(said),
+    follow: [F.shipped, F.stack, F.perf, F.who],
+    mood: "hm",
+    kind: "handoff",
+  };
 }
 
 export function respond(input, ctx = {}) {

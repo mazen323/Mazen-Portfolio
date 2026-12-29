@@ -8246,6 +8246,45 @@ body::after {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* AI: the pill by Volt's name while the model is answering, and the line
+   under each answer it wrote */
+.volt-id em.volt-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-color: var(--on-accent);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.volt-ai svg {
+  width: 10px;
+  height: 10px;
+}
+.volt-by {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.volt-by svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--accent);
+}
+:where([dir="rtl"]) .volt-by {
+  font-family: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
 .volt-form {
   position: relative;
   border-color: var(--text-primary);

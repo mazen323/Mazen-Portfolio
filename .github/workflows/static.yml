@@ -38,6 +38,10 @@ jobs:
         run: npm run build
         env:
           CI: false
+          # Volt's AI engine: secret OPENROUTER_KEY, variables VOLT_ENGINE (ai | local) and VOLT_MODEL
+          REACT_APP_OPENROUTER_KEY: ${{ secrets.OPENROUTER_KEY }}
+          REACT_APP_VOLT_ENGINE: ${{ vars.VOLT_ENGINE }}
+          REACT_APP_VOLT_MODEL: ${{ vars.VOLT_MODEL }}
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

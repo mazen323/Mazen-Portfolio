@@ -7,6 +7,8 @@ import GhostPrompt from "../ui/GhostPrompt";
 import { CASE_STUDIES, PROFILE, lhLabel } from "../../data/profile";
 import useLiveVitals, { VITAL_FORMAT } from "../../hooks/useLiveVitals";
 import { EXAMPLES, FIRST, PERF, STARTERS, respond, short, tellMe } from "./voltBrain";
+import { BsStars } from "react-icons/bs";
+import { aiOn, improve, wantsAI } from "./voltAI";
 import { L, RTL, switchLang } from "../../i18n";
 
 const ICONS = { user: FiUser, package: FiPackage, zap: FiZap, layers: FiLayers, activity: FiActivity, mail: FiMail };
@@ -29,6 +31,15 @@ function OtherLanguage() {
         {RTL ? "Open the English version" : "افتح النسخة العربية"}
       </button>
     </p>
+  );
+}
+
+/** Under an answer the model wrote (never under one from the built-in brain). */
+export function ByAI() {
+  return (
+    <span className="volt-by">
+      <BsStars aria-hidden="true" /> {L("Written by AI", "كتبه الذكاء الاصطناعي")}
+    </span>
   );
 }
 
@@ -207,6 +218,8 @@ function VoltCard() {
   const threadRef = useRef(null);
   const botRef = useRef(null);
   const skipRef = useRef(null);
+  // every answer gets its own number, so a late reply from the model finds its message (or none)
+  const seqRef = useRef(0);
   const vitals = useLiveVitals();
   const last = msgs[msgs.length - 1];
   const lastRef = useRef(last);
@@ -253,11 +266,24 @@ function VoltCard() {
     ctxRef.current = reply.ctx;
     // set with the message, so the new answer never shows as finished for a frame
     setPhase("think");
+    seqRef.current += 1;
+    const id = `a${seqRef.current}`;
+    // a typed question may go to the model for its wording; the local answer waits behind it
+    const pending = wantsAI(input, reply);
     setMsgs((m) => [
       ...m,
-      { from: "me", id: `q${m.length}`, text: said },
-      { from: "volt", id: `a${m.length}`, text: reply.text, proof: reply.proof, follow: reply.follow, mood: reply.mood, kind: reply.kind },
+      { from: "me", id: `q${seqRef.current}`, text: said },
+      { from: "volt", id, text: reply.text, proof: reply.proof, follow: reply.follow, mood: reply.mood, kind: reply.kind, pending },
     ]);
+    if (pending) {
+      const n = seqRef.current;
+      improve(said, reply, msgs).then((better) => {
+        const { ctx, ...shown } = better || {};
+        // only if nothing was asked (or cleared) in the meantime
+        if (ctx && seqRef.current === n) ctxRef.current = { ...ctxRef.current, ...ctx };
+        setMsgs((m) => m.map((x) => (x.id === id ? { ...x, ...shown, pending: false } : x)));
+      });
+    }
   };
   const send = (e) => {
     e.preventDefault();
@@ -276,6 +302,7 @@ function VoltCard() {
     setDraft("");
   };
   const reset = () => {
+    seqRef.current += 1;
     ctxRef.current = {};
     setMsgs([]);
     setPhase("idle");
@@ -313,9 +340,17 @@ function VoltCard() {
           </span>
         </span>
         <span className="volt-id">
-          <strong>Volt</strong>
+          <strong>
+            Volt
+            {/* only while the model is really the one answering */}
+            {aiOn() && (
+              <em className="volt-ai" title={L("Typed questions are answered by an AI model", "الأسئلة المكتوبة يجيب عنها نموذج ذكاء اصطناعي")}>
+                <BsStars aria-hidden="true" /> AI
+              </em>
+            )}
+          </strong>
           <span>
-            <span className="volt-on" aria-hidden="true" /> {typing ? L("Typing…", "يكتب…") : L("Online · ask me anything", "متصل · اسألني أي شيء")}
+            <span className="volt-on" aria-hidden="true" /> {last && last.pending ? L("Thinking…", "يفكّر…") : typing ? L("Typing…", "يكتب…") : L("Online · ask me anything", "متصل · اسألني أي شيء")}
           </span>
         </span>
         {!started && <span className="volt-live">{L("Live chat", "محادثة مباشرة")}</span>}
@@ -380,9 +415,21 @@ function VoltCard() {
               </span>
               <div className={`volt-msg volt-msg--volt ${full ? "is-full" : ""}`}>
                 {/* a tap on an answer that is still arriving shows all of it */}
-                <p onClick={live && !done ? () => skipRef.current && skipRef.current() : undefined}>
-                  {live ? <Typed key={m.id} text={m.text} onPhase={onPhase} onTick={follow_} skipRef={skipRef} /> : m.text}
+                <p onClick={live && !done && !m.pending ? () => skipRef.current && skipRef.current() : undefined}>
+                  {live && m.pending ? (
+                    // the model is writing: the same three dots, for as long as it takes
+                    <span className="volt-dots" role="img" aria-label={L("Volt is thinking", "Volt يفكّر")}>
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  ) : live ? (
+                    <Typed key={m.id} text={m.text} onPhase={onPhase} onTick={follow_} skipRef={skipRef} />
+                  ) : (
+                    m.text
+                  )}
                 </p>
+                {m.ai && full && <ByAI />}
                 {m.proof && full && (
                   <div className="volt-proof">
                     <Proof proof={m.proof} vitals={vitals} onAsk={ask} />

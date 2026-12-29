@@ -5,8 +5,9 @@ import useMediaQuery from "../hooks/useMediaQuery";
 import useLiveVitals from "../hooks/useLiveVitals";
 import VoltBot from "./ui/VoltBot";
 import Typed from "./ui/Typed";
-import { Proof } from "./Home/VoltCard";
+import { ByAI, Proof } from "./Home/VoltCard";
 import { contextFor, respond } from "./Home/voltBrain";
+import { improve, wantsAI } from "./Home/voltAI";
 import { L } from "../i18n";
 
 // one short, true line per stop on the page
@@ -119,6 +120,7 @@ function Guide() {
   const skipRef = useRef(null);
   const closedRef = useRef(false);
   const ctxRef = useRef({});
+  const seqRef = useRef(0);
   const nudgedRef = useRef(new Set());
   const qaRef = useRef(qa);
   qaRef.current = qa;
@@ -256,6 +258,7 @@ function Guide() {
     }
   };
   const back = () => {
+    seqRef.current += 1;
     ctxRef.current = {};
     setQa(null);
     setPhase("idle");
@@ -291,7 +294,19 @@ function Guide() {
     ctxRef.current = reply.ctx;
     // set with the answer, so it never shows as finished for a frame
     setPhase("think");
-    setQa((was) => ({ n: was ? was.n + 1 : 1, q: said, text: reply.text, proof: reply.proof, follow: reply.follow || [], mood: reply.mood }));
+    seqRef.current += 1;
+    const n = seqRef.current;
+    // a typed question may go to the model for its wording; the local answer waits behind it
+    const pending = wantsAI(input, reply);
+    const before = qaRef.current ? [{ from: "me", text: qaRef.current.q }, { from: "volt", text: qaRef.current.text }] : [];
+    setQa({ n, q: said, text: reply.text, proof: reply.proof, follow: reply.follow || [], mood: reply.mood, pending });
+    if (pending)
+      improve(said, reply, before).then((better) => {
+        const { ctx: learned, ...shown } = better || {};
+        // only if nothing was asked (or cleared) in the meantime
+        if (learned && seqRef.current === n) ctxRef.current = { ...ctxRef.current, ...learned };
+        setQa((was) => (was && was.n === n ? { ...was, ...shown, pending: false } : was));
+      });
   };
   const send = (e) => {
     e.preventDefault();
@@ -401,9 +416,19 @@ function Guide() {
                 {qa.q}
               </p>
               {/* a tap on an answer that is still arriving shows all of it */}
-              <p className="va-a" onClick={done ? undefined : () => skipRef.current && skipRef.current()}>
-                <Typed key={qa.n} text={qa.text} onPhase={onPhase} onTick={follow_} skipRef={skipRef} />
+              <p className="va-a" onClick={done || qa.pending ? undefined : () => skipRef.current && skipRef.current()}>
+                {qa.pending ? (
+                  // the model is writing: the same three dots, for as long as it takes
+                  <span className="volt-dots" role="img" aria-label={L("Volt is thinking", "Volt يفكّر")}>
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                ) : (
+                  <Typed key={qa.n} text={qa.text} onPhase={onPhase} onTick={follow_} skipRef={skipRef} />
+                )}
               </p>
+              {qa.ai && done && <ByAI />}
               {qa.proof && done && (
                 <div className="volt-proof">
                   <Proof proof={qa.proof} vitals={vitals} onAsk={ask} />
